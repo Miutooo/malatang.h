@@ -6,7 +6,7 @@
   <title>ระบบจัดการสต็อกและใบสั่งซื้อ - ร้านหม่าล่าทั่ง</title>
   
   <!-- Firebase Compat Library CDNs -->
-   <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore-compat.js"></script>
 
 
@@ -412,9 +412,18 @@
       font-size: 13px;
     }
 
-    .num-input {
+    .inline-input {
+      width: 82px;
+      padding: 5px 8px;
+      font-size: 13px;
       text-align: right;
-      font-variant-numeric: tabular-nums;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+
+    .inline-input:focus {
+      outline: none;
+      border-color: var(--brand);
     }
 
     /* Tables */
@@ -505,179 +514,6 @@
       background: var(--ok-soft);
       color: var(--ok);
       border: 1px solid #b2f2bb;
-    }
-
-    /* Empty State */
-    .empty-state {
-      text-align: center;
-      padding: var(--space-8) var(--space-4);
-      color: var(--muted);
-    }
-
-    .empty-state h4 {
-      margin: 0 0 6px;
-      color: var(--ink);
-      font-size: 16px;
-    }
-
-    .empty-state p {
-      margin: 0 0 var(--space-4);
-      font-size: 14px;
-    }
-
-    /* Tag / List item for Partners & Categories */
-    .tag-list {
-      display: flex;
-      flex-direction: column;
-      gap: var(--space-2);
-      margin-top: var(--space-3);
-    }
-
-    .tag-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 10px 12px;
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      gap: var(--space-2);
-    }
-
-    .tag-info {
-      display: flex;
-      align-items: center;
-      gap: var(--space-2);
-      flex-wrap: wrap;
-    }
-
-    .partner-type-badge {
-      font-size: 11px;
-      padding: 2px 8px;
-      border-radius: 4px;
-      background: #e7f5ff;
-      color: #1971c2;
-      font-weight: 600;
-    }
-
-    .partner-type-badge.makro {
-      background: #fff0f6;
-      color: #c2255c;
-    }
-
-    /* Copy Output Box */
-    .copy-box {
-      background: #1f1b18;
-      color: #f8f7f5;
-      padding: var(--space-4);
-      border-radius: var(--radius-sm);
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 14px;
-      line-height: 1.7;
-      white-space: pre-wrap;
-      margin-top: var(--space-3);
-      border: 1px solid #38322e;
-    }
-
-    /* Makro PO Table (Matches Uploaded Image) */
-    .makro-po-wrapper {
-      background: #ffffff;
-      padding: var(--space-6);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      overflow-x: auto;
-    }
-
-    table.makro-po-table {
-      width: 100%;
-      max-width: 900px;
-      margin: 0 auto;
-      border-collapse: collapse;
-      border: 1.5px solid #000000;
-      font-family: var(--font);
-      color: #000000;
-      background: #ffffff;
-    }
-
-    .makro-po-table th,
-    .makro-po-table td {
-      border: 1px solid #000000;
-      padding: 10px 12px;
-      text-align: center;
-      vertical-align: middle;
-      font-size: 15px;
-    }
-
-    .makro-po-table .po-shop-title {
-      font-size: 18px;
-      font-weight: 700;
-      padding: 10px;
-    }
-
-    .makro-po-table .po-branch-title {
-      font-size: 17px;
-      font-weight: 700;
-      padding: 10px;
-    }
-
-    .makro-po-table .po-col-header th {
-      font-weight: 700;
-      font-size: 14px;
-      background: #ffffff;
-    }
-
-    .makro-po-img {
-      width: 72px;
-      height: 92px;
-      object-fit: contain;
-      display: block;
-      margin: 0 auto;
-    }
-
-    .makro-po-note-input {
-      border: 1px dashed #ccc;
-      padding: 6px 8px;
-      width: 100%;
-      font: inherit;
-      font-size: 14px;
-      text-align: center;
-      background: transparent;
-    }
-
-    .makro-po-note-input:focus {
-      outline: none;
-      border-color: var(--brand);
-      background: #fffdf9;
-    }
-
-    /* Image upload preview in form */
-    .img-preview-lg {
-      width: 64px;
-      height: 64px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border);
-      object-fit: contain;
-      background: #fff;
-      flex-shrink: 0;
-    }
-
-    .helper-text {
-      font-size: 12px;
-      color: var(--muted);
-    }
-
-    .inline-input {
-      width: 82px;
-      padding: 5px 8px;
-      font-size: 13px;
-      text-align: right;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-    }
-
-    .inline-input:focus {
-      outline: none;
-      border-color: var(--brand);
     }
 
     /* Log list */
@@ -1811,9 +1647,7 @@
 
       // Load saved firebase config & custom logo from localStorage
       try {
-        const savedFbConfig = localStorage.getItem("malatang_fb_config");
-        if (savedFbConfig) {
-          const conf = JSON.parse(savedFbConfig);
+         const conf = JSON.parse(savedFbConfig);
           $("#fb-api-key").value = conf.apiKey || "AIzaSyClgKr0aJfKczKhWju1Y93Grt1BRpPtSdU";
           $("#fb-auth-domain").value = conf.authDomain || "hoyolo-mala-stock.firebaseapp.com";
           $("#fb-project-id").value = conf.projectId || "hoyolo-mala-stoc";
@@ -1822,6 +1656,7 @@
           $("#fb-app-id").value = conf.appId || "1:677704473795:web:89adfb9bff73f959021676";
           initFirebase(conf);
         }
+
 
         const savedLogo = localStorage.getItem("malatang_shop_logo");
         if (savedLogo) {
@@ -2031,7 +1866,7 @@
 
         // Show/hide Super Admin exclusive views
         if (state.currentUser.role === "Super Admin") {
-          // 🆕 Guarded against missing tab elements dynamically to prevent crash
+          // 🆕 Guard against missing tab elements dynamically to prevent crash
           const tabAuditLogs = $("#tab-audit-logs");
           if (tabAuditLogs) tabAuditLogs.style.display = "inline-flex";
           
@@ -2525,6 +2360,44 @@
           state.statsEndDate = t.toISOString().slice(0, 10);
           renderDashboard();
         });
+      }
+
+      // Save state to localStorage dynamically
+      function saveStateToLocalStorage() {
+        try {
+          localStorage.setItem("malatang_users", JSON.stringify(state.users));
+          localStorage.setItem("malatang_products", JSON.stringify(state.products));
+          localStorage.setItem("malatang_partners", JSON.stringify(state.partners));
+          localStorage.setItem("malatang_categories", JSON.stringify(state.categories));
+          localStorage.setItem("malatang_history_logs", JSON.stringify(state.historyLogs));
+          localStorage.setItem("malatang_shop_header", state.shopHeader);
+          localStorage.setItem("malatang_branch_header", state.branchHeader);
+        } catch (e) {
+          console.error("Failed to save state to localStorage", e);
+        }
+      }
+
+      // Load state from localStorage on startup
+      function loadStateFromLocalStorage() {
+        try {
+          const savedUsers = localStorage.getItem("malatang_users");
+          const savedProducts = localStorage.getItem("malatang_products");
+          const savedPartners = localStorage.getItem("malatang_partners");
+          const savedCategories = localStorage.getItem("malatang_categories");
+          const savedHistoryLogs = localStorage.getItem("malatang_history_logs");
+          const savedShopHeader = localStorage.getItem("malatang_shop_header");
+          const savedBranchHeader = localStorage.getItem("malatang_branch_header");
+
+          if (savedUsers) state.users = JSON.parse(savedUsers);
+          if (savedProducts) state.products = JSON.parse(savedProducts);
+          if (savedPartners) state.partners = JSON.parse(savedPartners);
+          if (savedCategories) state.categories = JSON.parse(savedCategories);
+          if (savedHistoryLogs) state.historyLogs = JSON.parse(savedHistoryLogs);
+          if (savedShopHeader) state.shopHeader = savedShopHeader;
+          if (savedBranchHeader) state.branchHeader = savedBranchHeader;
+        } catch (e) {
+          console.error("Failed to load state from localStorage", e);
+        }
       }
 
       // Render Tab 2: บันทึกของเข้า (Stock In List & Action Table)
@@ -3158,7 +3031,7 @@
             const uObj = state.users.find(u => u.username === username);
             if (uObj) {
               uObj.isApproved = true;
-              addSystemAlert(`อนุมัติให้พนักงาน "${username}" เข้าใช้งานระบบสำเร็จ`, "ok");
+              addSystemAlert("อนุมัติให้พนักงาน " + username + " เข้าใช้งานระบบสำเร็จ", "ok");
               renderAll();
             }
           });
@@ -3169,7 +3042,7 @@
             const username = btn.dataset.user;
             if (confirm("คุณต้องการปฏิเสธสิทธิ์และลบคำขอสมัครใช่หรือไม่?")) {
               state.users = state.users.filter(u => u.username !== username);
-              addSystemAlert(`ปฏิเสธคำสมัครงานของ "${username}" เรียบร้อย`, "info");
+              addSystemAlert("ปฏิเสธคำสมัครงานของ " + username + " เรียบร้อย", "info");
               renderAll();
             }
           });
@@ -3200,9 +3073,9 @@
           recordTransaction("IN", prod, qty, targetDate, note || "บันทึกนำเข้าผ่านฟอร์ม");
           $("#stock-in-form").reset();
           $("#in-date").value = targetDate;
-          addSystemAlert(`นำเข้าสินค้า "${prod.name}" จำนวน +${qty} ${prod.unit} (วันที่บันทึก: ${formatDateTh(targetDate)})`, "ok");
+          addSystemAlert("นำเข้าสินค้า " + prod.name + " จำนวน +" + qty + " " + prod.unit + " (วันที่บันทึก: " + formatDateTh(targetDate) + ")", "ok");
           renderAll();
-          alert(`เติมสำเร็จ! ${prod.name} เพิ่มเข้าสต็อกแล้วจำนวน ${qty} ${prod.unit}`);
+          alert("เติมสำเร็จ! " + prod.name + " เพิ่มเข้าสต็อกแล้วจำนวน " + qty + " " + prod.unit);
         }
       });
 
@@ -3233,9 +3106,9 @@
           recordTransaction("OUT", prod, qty, targetDate, "เบิกผ่านฟอร์มเบิกจ่าย");
           $("#stock-out-form").reset();
           $("#out-date").value = targetDate;
-          addSystemAlert(`เบิกใช้สินค้า "${prod.name}" จำนวน -${qty} ${prod.unit} (วันที่บันทึก: ${formatDateTh(targetDate)})`, "info");
+          addSystemAlert("เบิกใช้สินค้า " + prod.name + " จำนวน -" + qty + " " + prod.unit + " (วันที่บันทึก: " + formatDateTh(targetDate) + ")", "info");
           renderAll();
-          alert(`เบิกใช้สำเร็จ! ${prod.name} ถูกหักออกจากสต็อกแล้วจำนวน ${qty} ${prod.unit}`);
+          alert("เบิกใช้สำเร็จ! " + prod.name + " ถูกหักออกจากสต็อกแล้วจำนวน " + qty + " " + prod.unit);
         }
       });
 
@@ -3394,8 +3267,8 @@
         const orderDate = $("#modal-order-date").value;
         
         // Simulating the action
-        addSystemAlert(`🔔 ได้ทำการส่งข้อความแจ้งเตือนใบสั่งซื้อสำหรับ "${partnerName}" ประจำวันที่ ${orderDate} เข้ากลุ่ม LINE Supplier เรียบร้อยแล้ว!`, "ok");
-        alert(`🟢 ระบบส่งการแจ้งเตือนคำสั่งซื้อไปยังกลุ่ม LINE ของพาร์ทเนอร์ "${partnerName}" สำเร็จเรียบร้อยแล้ว (การจำลองเสร็จสมบูรณ์)`);
+        addSystemAlert("🔔 ได้ทำการส่งข้อความแจ้งเตือนใบสั่งซื้อสำหรับ " + partnerName + " ประจำวันที่ " + orderDate + " เข้ากลุ่ม LINE Supplier เรียบร้อยแล้ว!", "ok");
+        alert("🟢 ระบบส่งการแจ้งเตือนคำสั่งซื้อไปยังกลุ่ม LINE ของพาร์ทเนอร์ " + partnerName + " สำเร็จเรียบร้อยแล้ว (การจำลองเสร็จสมบูรณ์)");
         $("#notification-modal").style.display = "none";
       });
 
@@ -3526,7 +3399,7 @@
       function startEditProduct(id) {
         const item = state.products.find((p) => p.id === id);
         if (!item) return;
-        $("#product-form-title").textContent = `แก้ไขสินค้า: ${item.code}`;
+        $("#product-form-title").textContent = "แก้ไขสินค้า: " + item.code;
         $("#prod-id").value = item.id;
         $("#prod-code").value = item.code;
         $("#prod-name").value = item.name;
@@ -3577,10 +3450,10 @@
         if (editId) {
           const idx = state.products.findIndex((p) => p.id === editId);
           if (idx !== -1) state.products[idx] = payload;
-          addSystemAlert(`แก้ไขข้อมูลสินค้า "${payload.name}" ในสต็อกแล้ว`, "info");
+          addSystemAlert("แก้ไขข้อมูลสินค้า " + payload.name + " ในสต็อกแล้ว", "info");
         } else {
           state.products.push(payload);
-          addSystemAlert(`เพิ่มสินค้าใหม่ "${payload.name} (${payload.code})" เข้าสู่ระบบแล้ว`, "info");
+          addSystemAlert("เพิ่มสินค้าใหม่ " + payload.name + " (" + payload.code + ") เข้าสู่ระบบแล้ว", "info");
         }
 
         resetProductForm();
@@ -3658,7 +3531,7 @@
           name,
           format
         });
-        addSystemAlert(`เพิ่มพาร์ทเนอร์ใหม่: "${name}"`, "info");
+        addSystemAlert("เพิ่มพาร์ทเนอร์ใหม่: " + name, "info");
         $("#partner-name").value = "";
         renderAll();
       });
@@ -3671,7 +3544,7 @@
           id: "c-" + Date.now(),
           name
         });
-        addSystemAlert(`เพิ่มหมวดหมู่ใหม่: "${name}"`, "info");
+        addSystemAlert("เพิ่มหมวดหมู่ใหม่: " + name, "info");
         $("#category-name").value = "";
         renderAll();
       });
@@ -3766,15 +3639,20 @@
         renderPartnersAndCategories();
         renderNotificationCenter();
         renderShopLogo(); // Render custom shop logo dynamically
+        saveStateToLocalStorage(); // 🆕 Automatically backup/save state on any render!
         if (state.currentUser && state.currentUser.role === "Super Admin") {
           renderAuditLogsTable();
           renderPendingApprovals();
         }
       }
 
-      // Check if there are users in the database
-      if (state.users.length > 0) {
-        state.currentUser = state.users[0]; // Auto-login to the first user
+      // 🆕 On App startup: load state from localStorage securely
+      loadStateFromLocalStorage();
+      
+      const sessionUser = localStorage.getItem("malatang_current_user_name");
+      const matchedUser = state.users.find(u => u.username === sessionUser && u.isApproved);
+      if (matchedUser) {
+        state.currentUser = matchedUser;
         loginSuccess();
       } else {
         // Stay on Auth Screen and show custom helper
@@ -3782,8 +3660,6 @@
         $("#main-app").style.display = "none";
         renderAll();
       }
-
-      renderAll();
     })();
   </script>
 </body>
