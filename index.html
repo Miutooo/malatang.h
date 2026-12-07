@@ -4,15 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ระบบจัดการสต็อกและใบสั่งซื้อ - ร้านหม่าล่าทั่ง (Holoyo KKU)</title>
-  
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
-  <!-- Firebase App & Firestore Compat CDN SDKs -->
+  <!-- Firebase App, Database & Firestore Compat CDN SDKs -->
   <script src="about:invalid#zPythonSafez"></script>
   <script src="about:invalid#zPythonSafez"></script>
-
+  <script src="about:invalid#zPythonSafez"></script>
   <style>
     :root {
       --bg: #f6f6f4;
@@ -45,11 +43,9 @@
       --space-8: 32px;
       --font: "Thonburi", "Sarabun", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     }
-
     * {
       box-sizing: border-box;
     }
-
     body {
       margin: 0;
       font-family: var(--font);
@@ -58,7 +54,6 @@
       line-height: 1.5;
       font-size: 15px;
     }
-
     /* Buttons */
     .btn {
       font: inherit;
@@ -76,72 +71,58 @@
       text-decoration: none;
       white-space: nowrap;
     }
-    
     .btn:active {
       transform: translateY(1px);
     }
-
     .btn:disabled {
       opacity: 0.55;
       cursor: not-allowed;
     }
-
     .btn-primary {
       background: var(--brand);
       color: var(--brand-ink);
       border-color: var(--brand);
     }
-
     .btn-primary:hover:not(:disabled) {
       background: var(--brand-hover);
     }
-
     .btn-accent {
       background: var(--brand-accent);
       color: #ffffff;
       border-color: var(--brand-accent);
     }
-    
     .btn-accent:hover:not(:disabled) {
       background: #a61e1e;
     }
-
     .btn-ok {
       background: var(--ok);
       color: #ffffff;
       border-color: var(--ok);
     }
-
     .btn-ok:hover:not(:disabled) {
       background: #237032;
     }
-
     .btn-secondary {
       background: var(--surface);
       color: var(--ink);
       border-color: var(--border);
     }
-
     .btn-secondary:hover:not(:disabled) {
       background: var(--surface-alt);
     }
-
     .btn-danger {
       background: var(--brand-soft);
       color: var(--brand-accent);
       border-color: #ffc9c9;
     }
-    
     .btn-danger:hover:not(:disabled) {
       background: var(--brand-accent);
       color: #ffffff;
     }
-
     .btn-sm {
       padding: 6px 12px;
       font-size: 13px;
     }
-
     /* Toast Notification Banner */
     .toast-stack {
       position: fixed;
@@ -155,7 +136,6 @@
       width: calc(100% - 40px);
       pointer-events: none;
     }
-
     .toast-msg {
       pointer-events: auto;
       background: var(--ink);
@@ -172,24 +152,19 @@
       border-left: 4px solid var(--ok);
       animation: slideInUp 0.2s ease-out;
     }
-
     .toast-msg.warn {
       border-left-color: var(--warn);
     }
-
     .toast-msg.error {
       border-left-color: var(--brand-accent);
     }
-
     .toast-msg.info {
       border-left-color: var(--info);
     }
-
     @keyframes slideInUp {
       from { opacity: 0; transform: translateY(10px); }
       to { opacity: 1; transform: translateY(0); }
     }
-
     /* Auth screen */
     .auth-container {
       min-height: 100vh;
@@ -199,7 +174,6 @@
       padding: var(--space-4);
       background: linear-gradient(135deg, #f3f1ed 0%, #e5e0d8 100%);
     }
-
     .auth-card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -209,12 +183,10 @@
       width: 100%;
       max-width: 450px;
     }
-
     .auth-header {
       text-align: center;
       margin-bottom: var(--space-6);
     }
-
     .auth-logo {
       width: 56px;
       height: 56px;
@@ -229,7 +201,6 @@
       margin-bottom: var(--space-3);
       overflow: hidden;
     }
-
     .auth-feedback {
       display: none;
       padding: 10px 12px;
@@ -239,21 +210,18 @@
       margin-bottom: 16px;
       line-height: 1.4;
     }
-
     .auth-feedback.ok {
       display: block;
       background: var(--ok-soft);
       color: var(--ok);
       border: 1px solid #b2f2bb;
     }
-
     .auth-feedback.error {
       display: block;
       background: var(--brand-soft);
       color: var(--brand-accent);
       border: 1px solid #ffc9c9;
     }
-
     /* Header */
     .app-header {
       background: var(--surface);
@@ -262,7 +230,6 @@
       top: 0;
       z-index: 20;
     }
-
     .header-inner {
       max-width: 1240px;
       margin: 0 auto;
@@ -273,13 +240,11 @@
       justify-content: space-between;
       gap: var(--space-4);
     }
-
     .brand-group {
       display: flex;
       align-items: center;
       gap: var(--space-3);
     }
-
     .brand-icon {
       width: 42px;
       height: 42px;
@@ -294,20 +259,59 @@
       flex-shrink: 0;
       overflow: hidden;
     }
-
     .brand-title {
       margin: 0;
       font-size: 20px;
       font-weight: 700;
       letter-spacing: -0.01em;
     }
-
     .brand-sub {
       margin: 0;
       font-size: 13px;
       color: var(--muted);
     }
-
+    /* Firebase Status Pill */
+    .fb-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--muted);
+      transition: all 0.15s;
+    }
+    .fb-status-pill:hover {
+      border-color: var(--ink);
+      color: var(--ink);
+    }
+    .fb-status-pill.connected {
+      background: var(--ok-soft);
+      color: var(--ok);
+      border-color: #b2f2bb;
+    }
+    .fb-status-pill.error {
+      background: var(--brand-soft);
+      color: var(--brand-accent);
+      border-color: #ffc9c9;
+    }
+    .fb-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #adb5bd;
+    }
+    .fb-status-pill.connected .fb-dot {
+      background: var(--ok);
+      box-shadow: 0 0 0 3px rgba(43, 138, 62, 0.2);
+    }
+    .fb-status-pill.error .fb-dot {
+      background: var(--brand-accent);
+    }
     /* Bell icon & dropdown styles */
     .bell-container {
       position: relative;
@@ -355,7 +359,6 @@
     .notification-item.info {
       border-left-color: var(--info);
     }
-
     /* Dropdown Navigation Menu styling */
     .menu-container {
       position: relative;
@@ -422,22 +425,18 @@
       color: var(--ink);
       font-weight: 700;
     }
-
     /* Main Container */
     .container {
       max-width: 1240px;
       margin: 0 auto;
       padding: var(--space-6);
     }
-
     .view-panel {
       display: none;
     }
-
     .view-panel.active {
       display: block;
     }
-
     /* Cards & Layout */
     .card {
       background: var(--surface);
@@ -447,7 +446,6 @@
       padding: var(--space-6);
       margin-bottom: var(--space-6);
     }
-
     .card-header {
       display: flex;
       flex-wrap: wrap;
@@ -456,24 +454,20 @@
       gap: var(--space-3);
       margin-bottom: var(--space-4);
     }
-
     .card-title {
       margin: 0;
       font-size: 18px;
       font-weight: 700;
     }
-
     .card-subtitle {
       margin: 2px 0 0;
       font-size: 13px;
       color: var(--muted);
     }
-
     .helper-text {
       font-size: 12px;
       color: var(--muted);
     }
-
     /* Filter Bar */
     .filter-bar {
       display: flex;
@@ -486,13 +480,11 @@
       border-radius: var(--radius-sm);
       border: 1px solid var(--border);
     }
-
     .filter-bar > .input,
     .filter-bar > .select {
       flex: 1;
       min-width: 180px;
     }
-
     /* KPI Grid */
     .kpi-grid {
       display: grid;
@@ -500,7 +492,6 @@
       gap: var(--space-4);
       margin-bottom: var(--space-6);
     }
-
     .kpi-card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -511,34 +502,28 @@
       flex-direction: column;
       gap: var(--space-1);
     }
-
     .kpi-val {
       font-size: 28px;
       font-weight: 800;
       line-height: 1.2;
     }
-
     .kpi-label {
       font-size: 13px;
       font-weight: 600;
       color: var(--muted);
     }
-
     .kpi-card.warn-card {
       border-left: 4px solid var(--warn);
     }
-
     .kpi-card.danger-card {
       border-left: 4px solid var(--brand-accent);
       background: var(--brand-soft);
     }
-
     .grid-2 {
       display: grid;
       grid-template-columns: 1fr;
       gap: var(--space-6);
     }
-
     @media (min-width: 900px) {
       .grid-2 {
         grid-template-columns: 1fr 1fr;
@@ -550,27 +535,23 @@
         align-items: start;
       }
     }
-
     /* Forms & Inputs */
     .form-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
       gap: var(--space-4);
     }
-
     .field {
       display: flex;
       flex-direction: column;
       gap: 6px;
       margin-bottom: var(--space-3);
     }
-
     .field label {
       font-size: 13px;
       font-weight: 600;
       color: var(--ink);
     }
-
     .input, .select, .textarea {
       font: inherit;
       font-size: 14px;
@@ -582,18 +563,15 @@
       width: 100%;
       transition: border-color 0.15s, box-shadow 0.15s;
     }
-
     .input:focus, .select:focus, .textarea:focus {
       outline: none;
       border-color: var(--brand);
       box-shadow: 0 0 0 3px rgba(17, 17, 17, 0.1);
     }
-
     .input-sm {
       padding: 6px 10px;
       font-size: 13px;
     }
-
     .inline-input {
       width: 86px;
       padding: 6px 8px;
@@ -602,26 +580,22 @@
       border: 1px solid var(--border);
       border-radius: 6px;
     }
-
     .inline-input:focus {
       outline: none;
       border-color: var(--brand);
     }
-
     /* Tables */
     .table-wrap {
       overflow-x: auto;
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
     }
-
     table.data-table {
       width: 100%;
       border-collapse: collapse;
       font-size: 14px;
       background: var(--surface);
     }
-
     .data-table th,
     .data-table td {
       padding: 12px 14px;
@@ -629,7 +603,6 @@
       border-bottom: 1px solid var(--border);
       vertical-align: middle;
     }
-
     .data-table th {
       background: var(--surface-alt);
       font-weight: 700;
@@ -637,20 +610,16 @@
       color: var(--ink);
       white-space: nowrap;
     }
-
     .data-table tr:last-child td {
       border-bottom: none;
     }
-
     .data-table tbody tr:hover {
       background: #fcfbfa;
     }
-
     .data-table .num {
       text-align: right;
       font-variant-numeric: tabular-nums;
     }
-
     .item-thumb {
       width: 44px;
       height: 44px;
@@ -660,7 +629,6 @@
       border: 1px solid var(--border);
       display: block;
     }
-
     .item-thumb-placeholder {
       width: 44px;
       height: 44px;
@@ -674,7 +642,6 @@
       color: var(--muted);
       text-align: center;
     }
-
     /* Badges & Status Pill */
     .partner-type-badge {
       display: inline-flex;
@@ -687,13 +654,11 @@
       color: var(--ink);
       border: 1px solid var(--border);
     }
-
     .partner-type-badge.makro {
       background: #111111;
       color: #ffffff;
       border-color: #111111;
     }
-
     .status-pill {
       display: inline-flex;
       align-items: center;
@@ -703,26 +668,22 @@
       font-weight: 600;
       white-space: nowrap;
     }
-
     .status-reorder {
       background: var(--brand-soft);
       color: var(--brand-accent);
       border: 1px solid #ffc9c9;
     }
-
     .status-ok {
       background: var(--ok-soft);
       color: var(--ok);
       border: 1px solid #b2f2bb;
     }
-
     /* Tag list & Image upload */
     .tag-list {
       display: flex;
       flex-direction: column;
       gap: 8px;
     }
-
     .tag-row {
       display: flex;
       align-items: center;
@@ -733,14 +694,12 @@
       border-radius: var(--radius-sm);
       background: var(--surface);
     }
-
     .tag-info {
       display: flex;
       align-items: center;
       gap: 8px;
       flex-wrap: wrap;
     }
-
     .img-upload-box {
       display: flex;
       align-items: center;
@@ -750,7 +709,6 @@
       border-radius: var(--radius-sm);
       background: var(--surface-alt);
     }
-
     .img-preview-lg {
       width: 64px;
       height: 64px;
@@ -760,7 +718,6 @@
       border-radius: 8px;
       flex-shrink: 0;
     }
-
     .empty-state {
       text-align: center;
       padding: 32px 16px;
@@ -769,18 +726,15 @@
       border-radius: var(--radius-sm);
       border: 1px dashed var(--border);
     }
-
     .empty-state h4 {
       margin: 0 0 6px;
       color: var(--ink);
       font-size: 15px;
     }
-
     .empty-state p {
       margin: 0;
       font-size: 13px;
     }
-
     /* Copy box for general text PO */
     .copy-box {
       margin-top: 12px;
@@ -793,7 +747,6 @@
       font-size: 14px;
       line-height: 1.6;
     }
-
     /* Log list */
     .log-list {
       max-height: 260px;
@@ -802,7 +755,6 @@
       border-radius: var(--radius-sm);
       background: var(--surface);
     }
-
     .log-item {
       padding: 10px 14px;
       border-bottom: 1px solid var(--border);
@@ -812,11 +764,9 @@
       font-size: 13px;
       gap: 8px;
     }
-
     .log-item:last-child {
       border-bottom: none;
     }
-
     .log-badge-in {
       background: var(--ok-soft);
       color: var(--ok);
@@ -824,7 +774,6 @@
       border-radius: 4px;
       font-weight: 700;
     }
-
     .log-badge-out {
       background: var(--brand-soft);
       color: var(--brand-accent);
@@ -832,7 +781,6 @@
       border-radius: 4px;
       font-weight: 700;
     }
-
     /* Discrepancy badges */
     .discrepancy-badge {
       font-size: 12px;
@@ -852,7 +800,6 @@
       background: var(--ok-soft);
       color: var(--ok);
     }
-
     /* PO Pull Queue Card on Stock-In */
     .po-pull-banner {
       background: var(--info-soft);
@@ -862,7 +809,6 @@
       padding: var(--space-4);
       margin-bottom: var(--space-4);
     }
-
     /* Makro Printable Purchase Order Table */
     .makro-po-wrapper {
       background: #ffffff;
@@ -871,7 +817,6 @@
       border-radius: var(--radius-sm);
       overflow-x: auto;
     }
-
     table.makro-po-table {
       width: 100%;
       border-collapse: collapse;
@@ -880,7 +825,6 @@
       font-family: "Thonburi", "Sarabun", sans-serif;
       border: 1.5px solid #111111;
     }
-
     .makro-po-table th,
     .makro-po-table td {
       border: 1px solid #111111;
@@ -890,28 +834,24 @@
       font-size: 15px;
       color: #111111;
     }
-
     .makro-po-table .po-shop-title {
       font-size: 18px;
       font-weight: 700;
       padding: 10px;
       background: #ffffff;
     }
-
     .makro-po-table .po-branch-title {
       font-size: 17px;
       font-weight: 700;
       padding: 10px;
       background: #ffffff;
     }
-
     .makro-po-table .po-col-header th {
       font-size: 15px;
       font-weight: 700;
       background: #ffffff;
       padding: 8px 10px;
     }
-
     .makro-po-img {
       width: 78px;
       height: 88px;
@@ -920,7 +860,6 @@
       margin: 0 auto;
       background: #ffffff;
     }
-
     .makro-po-note-input {
       font: inherit;
       font-size: 14px;
@@ -932,26 +871,11 @@
       background: transparent;
       color: #111111;
     }
-
     .makro-po-note-input:focus {
       outline: none;
       border-color: #111111;
       background: #fffdf9;
     }
-
-    .makro-po-qty-input {
-      font: inherit;
-      font-size: 15px;
-      font-weight: 700;
-      width: 70px;
-      border: 1px dashed #bdbdbd;
-      border-radius: 4px;
-      padding: 4px 6px;
-      text-align: center;
-      background: transparent;
-      color: #111111;
-    }
-
     /* Print Stylesheet for Makro Purchase Order */
     @media print {
       @page {
@@ -1005,8 +929,7 @@
         border: 1px solid #000000 !important;
         color: #000000 !important;
       }
-      .makro-po-note-input,
-      .makro-po-qty-input {
+      .makro-po-note-input {
         border: none !important;
         padding: 0 !important;
       }
@@ -1017,17 +940,22 @@
   </style>
 <style data-link-removed-style>a[data-link-removed],a[href*="zPythonSafez"]:not([onclick]){pointer-events:none!important;cursor:default!important;opacity:.6}</style></head>
 <body>
-
   <!-- Non-blocking Toast Container -->
   <div class="toast-stack" id="toast-stack"></div>
 
-  <!-- AUTH VIEW (LOCKED FIRST BY DEFAULT) -->
+  <!-- AUTH VIEW -->
   <div id="auth-view" class="auth-container">
     <div class="auth-card">
       <div class="auth-header">
         <div class="auth-logo" id="auth-logo-img-container">辣</div>
         <h2 style="margin: 0; font-size:22px; font-weight:700; color:var(--ink);">ร้านหม่าล่าทั่ง (Holoyo KKU)</h2>
         <p style="margin: 4px 0 0; font-size:13px; color:var(--muted);">ระบบจัดการสต็อกสินค้าและใบสั่งซื้อพาร์ทเนอร์ / Makro</p>
+        <div style="margin-top:10px;">
+          <button type="button" class="fb-status-pill" id="btn-auth-fb-config">
+            <span class="fb-dot" id="auth-fb-dot"></span>
+            <span id="auth-fb-label">ตั้งค่าเชื่อมต่อ Firebase API Key</span>
+          </button>
+        </div>
       </div>
 
       <!-- Inline Auth Feedback Banner -->
@@ -1050,7 +978,6 @@
           <input type="password" id="login-pass" class="input" placeholder="ระบุรหัสผ่าน" required autocomplete="current-password">
         </div>
         <button type="submit" class="btn btn-primary" style="width:100%;">🔑 เข้าสู่ระบบ</button>
-        
         <div style="margin-top: 16px; font-size:12.5px; color:var(--muted); line-height: 1.5; text-align: center; background: var(--surface-alt); padding: 10px; border-radius: 8px;" id="auth-helper-text">
           💡 <strong>การเปิดระบบครั้งแรก:</strong><br>
           คลิกแท็บ <strong>ลงทะเบียน (Register)</strong> เพื่อสร้างบัญชีคนแรก<br>
@@ -1074,13 +1001,12 @@
           <div id="reg-role-badge-box" style="padding: 9px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface-alt); font-size: 13.5px; font-weight: 600; color: var(--ink);">
             👑 ผู้สมัครคนแรกจะได้รับสิทธิ์ Super Admin ทันที (ลำดับถัดไปเป็น Staff)
           </div>
-          <span style="font-size:11.5px; color:var(--muted); margin-top:4px;">* ข้อมูลบัญชีจะถูกบันทึกไว้ในเครื่องอัตโนมัติ ไม่สูญหายเมื่อรีเฟรชหน้าจอ</span>
+          <span style="font-size:11.5px; color:var(--muted); margin-top:4px;">* ข้อมูลบัญชีจะซิงค์กับ Firebase (เมื่อเชื่อมต่อ) และบันทึกในเครื่องอัตโนมัติ</span>
         </div>
         <button type="submit" class="btn btn-primary" style="width:100%;">📝 ลงทะเบียนสร้างบัญชี</button>
       </form>
     </div>
   </div>
-
 
   <!-- MAIN APP CONTAINER -->
   <div id="main-app" style="display:none;">
@@ -1093,8 +1019,13 @@
             <p class="brand-sub">Holoyo • ศูนย์อาหารโรงชาย KKU • ตรวจรับของเข้าสต็อกจริง &amp; พิมพ์ใบสั่งซื้อ Makro</p>
           </div>
         </div>
+        <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+          <!-- Firebase Cloud Status Button -->
+          <button type="button" class="fb-status-pill" id="btn-header-fb-status" title="คลิกเพื่อตั้งค่า Firebase API Key">
+            <span class="fb-dot" id="header-fb-dot"></span>
+            <span id="header-fb-text">Firebase: ยังไม่เชื่อมต่อ</span>
+          </button>
 
-        <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
           <!-- Logged in User Tag & Logout -->
           <div style="display:flex; align-items:center; gap:8px; background:var(--surface-alt); padding:6px 12px; border-radius: 20px; border:1px solid var(--border);">
             <span style="font-size:12px; color:var(--muted);">ผู้ใช้งาน:</span>
@@ -1108,7 +1039,6 @@
             <button type="button" class="btn btn-secondary btn-sm" id="bell-btn" style="position:relative; font-size:16px; padding:8px 12px; border-radius:50%;">
               🔔 <span class="bell-badge" id="bell-badge" style="display:none;">0</span>
             </button>
-            
             <div class="bell-dropdown" id="bell-dropdown">
               <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; border-bottom:1px solid var(--border); padding-bottom:6px;">
                 <strong style="font-size:14px;">แจ้งเตือนจากระบบ</strong>
@@ -1132,7 +1062,7 @@
               <button type="button" class="dropdown-item-btn" data-tab="stock-check">📋 4. หน้าเช็คสต็อกจริง</button>
               <button type="button" class="dropdown-item-btn" data-tab="orders">📝 5. ออกใบสั่งซื้อ (พาร์ทเนอร์ / Makro)</button>
               <button type="button" class="dropdown-item-btn" data-tab="products">➕ 6. เพิ่ม/แก้ไขสินค้า</button>
-              <button type="button" class="dropdown-item-btn" data-tab="settings">⚙️ 7. พาร์ทเนอร์ &amp; ตั้งค่าระบบ</button>
+              <button type="button" class="dropdown-item-btn" data-tab="settings">⚙️ 7. พาร์ทเนอร์ &amp; ตั้งค่า Firebase</button>
               <button type="button" class="dropdown-item-btn" id="btn-dropdown-audit-logs" data-tab="audit-logs" style="display:none; color:var(--brand-accent);">🛡️ 8. ประวัติบันทึก &amp; อนุมัติสิทธิ์</button>
             </div>
           </div>
@@ -1141,7 +1071,6 @@
     </header>
 
     <main class="container">
-
       <!-- TAB 1: STOCK DASHBOARD -->
       <section id="view-dashboard" class="view-panel active">
         <div class="kpi-grid">
@@ -1163,7 +1092,7 @@
           </div>
         </div>
 
-        <!-- Forecasting Button Card (Forecasting hidden by default) -->
+        <!-- Forecasting Button Card -->
         <div class="card no-print" style="background: linear-gradient(135deg, #fff9db 0%, #fff 100%); border-left: 5px solid var(--warn);">
           <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
             <div>
@@ -1208,7 +1137,7 @@
         </div>
       </section>
 
-      <!-- TAB 2: INCOMING ITEMS (บันทึกของเข้า & ดึงยอดใบสั่งซื้อ) -->
+      <!-- TAB 2: INCOMING ITEMS -->
       <section id="view-stock-in" class="view-panel">
         <div class="card" style="border-top: 4px solid var(--ok);">
           <div class="card-header">
@@ -1267,7 +1196,6 @@
                 </div>
                 <button type="button" class="btn btn-secondary btn-sm" id="btn-clear-in-inputs">ล้างช่องจำนวนที่กรอกค้างไว้</button>
               </div>
-              
               <div class="filter-bar">
                 <input type="search" id="in-search" class="input" placeholder="ค้นหาด้วยรหัส หรือ ชื่อสินค้า...">
                 <select id="in-filter-category" class="select">
@@ -1277,7 +1205,6 @@
                   <option value="ALL">ทุกพาร์ทเนอร์</option>
                 </select>
               </div>
-
               <div id="stock-in-table-container"></div>
             </div>
 
@@ -1332,7 +1259,6 @@
                   <p class="card-subtitle">เบิกตรงตามวันที่ที่ระบุด้านซ้าย ยอดเบิกรายวันด่วนจะหักตามค่า "การใช้ต่อวัน"</p>
                 </div>
               </div>
-              
               <div class="filter-bar">
                 <input type="search" id="out-search" class="input" placeholder="ค้นหาด้วยรหัส หรือ ชื่อสินค้า...">
                 <select id="out-filter-category" class="select">
@@ -1342,7 +1268,6 @@
                   <option value="ALL">ทุกพาร์ทเนอร์</option>
                 </select>
               </div>
-
               <div id="stock-out-table-container"></div>
             </div>
 
@@ -1424,7 +1349,7 @@
 
           <!-- PO history container -->
           <div id="po-history-section" style="display:none; margin-bottom: 24px;" class="card no-print">
-            <h3 class="card-title">📜 ประวัติคำสั่งซื้อทั้งหมดที่จัดส่งพาร์ทเนอร์ในเซสชันนี้</h3>
+            <h3 class="card-title">📜 ประวัติคำสั่งซื้อทั้งหมดที่จัดส่งพาร์ทเนอร์</h3>
             <div id="po-history-list" style="margin-top: 12px;"></div>
           </div>
 
@@ -1442,7 +1367,6 @@
                 <p class="card-subtitle">กำหนดรหัส ชื่อ รูปภาพ พาร์ทเนอร์ และเกณฑ์สต็อก</p>
               </div>
             </div>
-
             <form id="product-form">
               <input type="hidden" id="prod-id">
               <div class="form-grid">
@@ -1455,12 +1379,10 @@
                   <input type="text" id="prod-unit" class="input" placeholder="เช่น pcs, แพ็ค, ถุง, แกลลอน" value="ถุง" required>
                 </div>
               </div>
-
               <div class="field">
                 <label for="prod-name">ชื่อสินค้า *</label>
                 <input type="text" id="prod-name" class="input" placeholder="เช่น เต้าหู้ปลา, บะหมี่ไข่" required>
               </div>
-
               <div class="form-grid">
                 <div class="field">
                   <label for="prod-category">หมวดหมู่สินค้า *</label>
@@ -1471,7 +1393,6 @@
                   <select id="prod-partner" class="select" required></select>
                 </div>
               </div>
-
               <div class="form-grid">
                 <div class="field">
                   <label for="prod-stock">สต็อกคงเหลือเริ่มต้น</label>
@@ -1482,7 +1403,6 @@
                   <input type="number" id="prod-daily" class="input num-input" value="1" min="0" step="any" required>
                 </div>
               </div>
-
               <div class="form-grid">
                 <div class="field">
                   <label for="prod-min">เหลือเท่าไหร่ควรสั่ง (จุดสั่งซื้อ)</label>
@@ -1493,12 +1413,10 @@
                   <input type="number" id="prod-order-qty" class="input num-input" value="5" min="1" step="any" required>
                 </div>
               </div>
-
               <div class="field">
                 <label for="prod-note">หมายเหตุใบสั่งซื้อ (สำหรับ Makro)</label>
                 <input type="text" id="prod-note" class="input" placeholder="เช่น 1แพ็คมี3 ถุง หรือเว้นว่างได้">
               </div>
-
               <div class="field">
                 <label>รูปภาพสินค้า (แสดงในใบสั่งซื้อ Makro)</label>
                 <div class="img-upload-box">
@@ -1511,7 +1429,6 @@
                   </div>
                 </div>
               </div>
-
               <div style="display:flex; gap:8px; margin-top:16px;">
                 <button type="submit" class="btn btn-primary" style="flex:1;" id="btn-save-prod">บันทึกสินค้า</button>
                 <button type="button" class="btn btn-secondary" id="btn-cancel-edit" style="display:none;">ยกเลิก</button>
@@ -1531,8 +1448,90 @@
         </div>
       </section>
 
-      <!-- TAB 7: PARTNERS & CATEGORIES -->
+      <!-- TAB 7: PARTNERS, CATEGORIES & FIREBASE CONFIG -->
       <section id="view-settings" class="view-panel">
+        <!-- FIREBASE CONFIGURATION CARD -->
+        <div class="card" style="border-top: 4px solid var(--info);">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">🔥 ตั้งค่าการเชื่อมต่อฐานข้อมูล Firebase (API Key &amp; Cloud Sync)</h2>
+              <p class="card-subtitle">ใส่ค่า Firebase Config หรือวางโค้ด JSON จาก Firebase Console เพื่อซิงค์ข้อมูลสต็อก ใบสั่งซื้อ และบัญชีผู้ใช้แบบเรียลไทม์</p>
+            </div>
+            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+              <button type="button" class="btn btn-ok btn-sm" id="btn-fb-push-now">☁️ อัปโหลดข้อมูลปัจจุบันขึ้น Firebase</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-fb-pull-now">📥 ดึงข้อมูลล่าสุดจาก Firebase</button>
+            </div>
+          </div>
+
+          <form id="firebase-config-form">
+            <div class="field" style="background:var(--surface-alt); padding:12px; border-radius:var(--radius-sm); border:1px dashed var(--border);">
+              <label for="fb-raw-json">📋 วางโค้ด <code>firebaseConfig</code> หรือ JSON จากหน้าตั้งค่าโปรเจกต์ Firebase (ระบบจะแยกช่องให้อัตโนมัติ)</label>
+              <div style="display:flex; gap:8px; margin-top:4px;">
+                <textarea id="fb-raw-json" class="textarea" rows="3" placeholder='เช่น const firebaseConfig = { apiKey: "AIzaSy...", authDomain: "...", projectId: "...", databaseURL: "..." };' style="font-family:monospace; font-size:12.5px;"></textarea>
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-parse-fb-json" style="align-self:stretch;">แยกข้อมูลใส่ช่อง</button>
+              </div>
+            </div>
+
+            <div class="form-grid" style="margin-top:12px;">
+              <div class="field">
+                <label for="fb-api-key">API Key (apiKey) *</label>
+                <input type="text" id="fb-api-key" class="input" placeholder="AIzaSy..." required>
+              </div>
+              <div class="field">
+                <label for="fb-project-id">Project ID (projectId) *</label>
+                <input type="text" id="fb-project-id" class="input" placeholder="เช่น holoyo-malatang-kku" required>
+              </div>
+              <div class="field">
+                <label for="fb-db-mode">ประเภทฐานข้อมูล Firebase *</label>
+                <select id="fb-db-mode" class="select">
+                  <option value="firestore">Cloud Firestore (แนะนำ)</option>
+                  <option value="rtdb">Realtime Database (ต้องระบุ databaseURL)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <div class="field">
+                <label for="fb-auth-domain">Auth Domain (authDomain)</label>
+                <input type="text" id="fb-auth-domain" class="input" placeholder="project-id.firebaseapp.com">
+              </div>
+              <div class="field">
+                <label for="fb-database-url">Database URL (databaseURL)</label>
+                <input type="text" id="fb-database-url" class="input" placeholder="about:invalid#zPythonSafez">
+              </div>
+              <div class="field">
+                <label for="fb-storage-bucket">Storage Bucket (storageBucket)</label>
+                <input type="text" id="fb-storage-bucket" class="input" placeholder="project-id.appspot.com">
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <div class="field">
+                <label for="fb-messaging-sender-id">Messaging Sender ID (messagingSenderId)</label>
+                <input type="text" id="fb-messaging-sender-id" class="input" placeholder="1234567890">
+              </div>
+              <div class="field">
+                <label for="fb-app-id">App ID (appId)</label>
+                <input type="text" id="fb-app-id" class="input" placeholder="1:1234567890:web:abcdef">
+              </div>
+              <div class="field">
+                <label for="fb-doc-path">ชื่อ Collection / Path เก็บข้อมูล</label>
+                <input type="text" id="fb-doc-path" class="input" value="holoyo_kku_store" placeholder="holoyo_kku_store">
+              </div>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-top:12px;">
+              <div id="fb-connection-detail" style="font-size:13px; color:var(--muted);">
+                สถานะปัจจุบัน: <strong>ทำงานแบบออฟไลน์ (บันทึกในเครื่อง LocalStorage)</strong>
+              </div>
+              <div style="display:flex; gap:8px;">
+                <button type="button" class="btn btn-danger btn-sm" id="btn-fb-disconnect">ยกเลิกการเชื่อมต่อ Firebase</button>
+                <button type="submit" class="btn btn-primary">🔗 บันทึก API Key &amp; เชื่อมต่อ Firebase ทันที</button>
+              </div>
+            </div>
+          </form>
+        </div>
+
         <div class="grid-2">
           <div class="card">
             <div class="card-header">
@@ -1541,7 +1540,6 @@
                 <p class="card-subtitle">กำหนดได้ว่าเป็นแบบคัดลอกข้อความ หรือใบสั่งซื้อตารางพร้อมรูปภาพ (Makro)</p>
               </div>
             </div>
-
             <form id="partner-form" style="margin-bottom: var(--space-4);">
               <div class="field">
                 <label for="partner-name">ชื่อพาร์ทเนอร์ *</label>
@@ -1556,7 +1554,6 @@
               </div>
               <button type="submit" class="btn btn-primary">+ เพิ่มพาร์ทเนอร์</button>
             </form>
-
             <div id="partner-list" class="tag-list"></div>
           </div>
 
@@ -1568,12 +1565,10 @@
                   <p class="card-subtitle">แยกประเภทวัตถุดิบสำหรับกรองค้นหาและเช็คสต็อก</p>
                 </div>
               </div>
-
               <form id="category-form" style="display:flex; gap:8px; margin-bottom: var(--space-4);">
                 <input type="text" id="category-name" class="input" placeholder="เช่น ผัก, เนื้อ, ของแห้ง, บรรจุภัณฑ์" required>
                 <button type="submit" class="btn btn-primary">+ เพิ่มหมวดหมู่</button>
               </form>
-
               <div id="category-list" class="tag-list"></div>
             </div>
 
@@ -1638,7 +1633,6 @@
             </div>
             <button type="button" class="btn btn-danger btn-sm" id="btn-clear-all-logs">ล้างประวัติบันทึกทั้งหมด</button>
           </div>
-
           <div class="table-wrap">
             <table class="data-table">
               <thead>
@@ -1657,8 +1651,61 @@
           </div>
         </div>
       </section>
-
     </main>
+  </div>
+
+  <!-- Quick Firebase API Key Modal (Accessible from Login or Header) -->
+  <div id="firebase-modal" class="no-print" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:1200; align-items:center; justify-content:center; padding:16px;">
+    <div class="card" style="max-width:540px; width:100%; margin:0; max-height:90vh; overflow-y:auto; border-top: 5px solid var(--info);">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <h3 class="card-title" style="font-size:18px;">🔥 เชื่อมต่อ Firebase API Key</h3>
+        <button type="button" id="btn-fb-modal-close" style="background:transparent; border:none; font-size:18px; cursor:pointer;">✕</button>
+      </div>
+      <p class="card-subtitle" style="margin-bottom:14px;">ใส่ค่า API Key และ Project ID เพื่อซิงค์ข้อมูลสต็อกร่วมกันหลายเครื่องแบบเรียลไทม์</p>
+
+      <div class="field">
+        <label>วางโค้ด <code>firebaseConfig</code> จาก Firebase Console (ถ้ามี)</label>
+        <div style="display:flex; gap:6px;">
+          <textarea id="modal-fb-raw" class="textarea" rows="2" placeholder='apiKey: "AIza...", projectId: "..."' style="font-family:monospace; font-size:12px;"></textarea>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-modal-parse-fb">แยกค่า</button>
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div class="field">
+          <label>API Key *</label>
+          <input type="text" id="modal-fb-apikey" class="input" placeholder="AIzaSy...">
+        </div>
+        <div class="field">
+          <label>Project ID *</label>
+          <input type="text" id="modal-fb-projectid" class="input" placeholder="holoyo-kku">
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div class="field">
+          <label>ประเภทฐานข้อมูล</label>
+          <select id="modal-fb-mode" class="select">
+            <option value="firestore">Cloud Firestore</option>
+            <option value="rtdb">Realtime Database</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Database URL (สำหรับ RTDB)</label>
+          <input type="text" id="modal-fb-dburl" class="input" placeholder="about:invalid#zPythonSafez">
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Collection / Node Path</label>
+        <input type="text" id="modal-fb-path" class="input" value="holoyo_kku_store">
+      </div>
+
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:16px;">
+        <button type="button" class="btn btn-secondary" id="btn-fb-modal-cancel">ปิดหน้าต่าง</button>
+        <button type="button" class="btn btn-primary" id="btn-fb-modal-save">🔗 บันทึกและเชื่อมต่อทันที</button>
+      </div>
+    </div>
   </div>
 
   <!-- Dialog Modal for simulated LINE notification -->
@@ -1666,7 +1713,6 @@
     <div class="card" style="max-width:500px; width:100%; margin:0; position:relative; border-top: 5px solid var(--brand-accent);">
       <h3 class="card-title" style="margin-bottom:8px; font-size:18px;">🔔 ส่งข้อความแจ้งเตือนใบสั่งซื้อพาร์ทเนอร์</h3>
       <p class="card-subtitle" style="margin-bottom:16px;">คัดลอกหรือจำลองการแจ้งเตือนคำสั่งซื้อเพื่อส่งเข้ากลุ่ม LINE Supplier</p>
-      
       <div class="field">
         <label>พาร์ทเนอร์ผู้รับ</label>
         <input type="text" id="modal-partner-name" class="input" readonly style="background:var(--surface-alt);">
@@ -1679,7 +1725,6 @@
         <label>ข้อความแจ้งเตือนใบสั่งซื้อ</label>
         <textarea id="modal-msg-preview" class="textarea" rows="6" style="font-family:monospace; font-size:13px;" readonly></textarea>
       </div>
-      
       <div style="display:flex; flex-direction:column; gap:8px; margin-top:20px;">
         <button type="button" class="btn btn-ok" id="btn-modal-send-line">🟢 บันทึกแจ้งเตือนเข้า Supplier Group LINE</button>
         <button type="button" class="btn btn-secondary" id="btn-modal-copy">📋 คัดลอกข้อความแจ้งเตือน</button>
@@ -1693,7 +1738,6 @@
     <div class="card" style="max-width:440px; width:100%; margin:0; border-top: 5px solid var(--info);">
       <h3 class="card-title" style="margin-bottom:4px; font-size:18px;">✏️ แก้ไขข้อมูลบันทึกย้อนหลัง</h3>
       <p class="card-subtitle" style="margin-bottom:16px;">เมื่อแก้ไขจำนวน ยอดสต็อกคงเหลือจะปรับปรุงตามส่วนต่างให้อัตโนมัติ</p>
-      
       <form id="form-edit-transaction">
         <input type="hidden" id="edit-tx-id">
         <div class="field">
@@ -1712,7 +1756,6 @@
           <label for="edit-tx-note">หมายเหตุการแก้ไข</label>
           <input type="text" id="edit-tx-note" class="input" placeholder="ระบุเหตุผลที่แก้ไข">
         </div>
-        
         <div style="display:flex; gap:8px; margin-top:20px;">
           <button type="button" class="btn btn-secondary" style="flex:1;" id="btn-edit-tx-close">ยกเลิก</button>
           <button type="submit" class="btn btn-primary" style="flex:1;">💾 บันทึกการแก้ไข</button>
@@ -1721,26 +1764,11 @@
     </div>
   </div>
 
-  <script id="app-data" type="application/json">{"image_7": "data:image/png;base64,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"}</script>
-  
   <script>
     (function () {
       const NO_IMG_SVG = "data:image/svg+xml;utf8," + encodeURIComponent(
         "<svg xmlns='http://www.w3.org/2000/svg' width='80' height='80'><rect width='100%' height='100%' fill='#f3f1ed'/><text x='50%' y='52%' font-family='sans-serif' font-size='11' text-anchor='middle' fill='#6e655f'>ไม่มีรูป</text></svg>"
       );
-
-      let pdfRealImages = {};
-      try {
-        const rawJson = document.getElementById('app-data').textContent;
-        const parsed = JSON.parse(rawJson);
-        if (parsed && typeof parsed === 'object') {
-          pdfRealImages = parsed;
-        }
-      } catch (e) {
-        console.warn("Real embedded images failed to parse, falling back", e);
-      }
-
-      const REAL_PO_IMAGE = pdfRealImages["image_7"] || NO_IMG_SVG;
 
       function makePackageSvg(bgTop, bgBottom, badgeText, titleText, subText) {
         const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="140" viewBox="0 0 120 140">
@@ -1762,6 +1790,28 @@
 
       let currentUploadedImageData = "";
 
+      // =========================================================
+      // ตั้งค่าเริ่มต้นของ FIREBASE CONFIG (สามารถใส่ API Key ตรงนี้ หรือตั้งค่าผ่านหน้าเว็บได้เลย)
+      // =========================================================
+      let firebaseConfigState = {
+        apiKey: "",
+        authDomain: "",
+        projectId: "",
+        databaseURL: "",
+        storageBucket: "",
+        messagingSenderId: "",
+        appId: "",
+        dbMode: "firestore", // "firestore" หรือ "rtdb"
+        docPath: "holoyo_kku_store"
+      };
+
+      let fbAppInstance = null;
+      let fbFirestoreDocRef = null;
+      let fbRtdbRef = null;
+      let fbUnsubscribe = null;
+      let isApplyingRemoteUpdate = false;
+      let fbConnected = false;
+
       let state = {
         currentUser: null,
         users: [],
@@ -1773,10 +1823,10 @@
         tempActualCounts: {},
         tempStockInAmounts: {},
         lastPulledPoInfo: null,
-        selectedOrderProductIds: null, // manual PO selection
+        selectedOrderProductIds: null,
         lastSelectedPartnerId: "",
         lastSelectedOnlyThreshold: null,
-        poHistory: [], // Purchase order history log
+        poHistory: [],
         partners: [
           { id: "p-makro", name: "Makro", format: "makro" },
           { id: "p-general", name: "พาร์ทเนอร์ลูกชิ้น-เต้าหู้ (รหัส D)", format: "text" }
@@ -1867,7 +1917,6 @@
           { id: "item-d4", code: "D08", name: "ลูกชิ้นผัก", categoryId: "c-fresh", partnerId: "p-general", stock: 1, dailyUsage: 2, minStock: 2, orderQty: 2, unit: "PCS", note: "", image: "" },
           { id: "item-d5", code: "D10", name: "ปูอัดใหญ่", categoryId: "c-fresh", partnerId: "p-general", stock: 2, dailyUsage: 3, minStock: 3, orderQty: 3, unit: "pcs", note: "", image: "" }
         ];
-
         return [...makroItems, ...dItems];
       }
 
@@ -1924,7 +1973,287 @@
         return dateStr;
       }
 
-      function saveStateToLocalStorage() {
+      // =========================================================
+      // FIREBASE CONNECTION & REALTIME SYNC LOGIC
+      // =========================================================
+      function updateFirebaseStatusUI(status, detailText) {
+        const headerBtn = $("#btn-header-fb-status");
+        const headerText = $("#header-fb-text");
+        const authBtn = $("#btn-auth-fb-config");
+        const authLabel = $("#auth-fb-label");
+        const detailEl = $("#fb-connection-detail");
+
+        fbConnected = (status === "connected");
+
+        if (headerBtn && headerText) {
+          headerBtn.className = "fb-status-pill " + (status === "connected" ? "connected" : status === "error" ? "error" : "");
+          headerText.textContent = status === "connected"
+            ? `Firebase: ซิงค์ออนไลน์ (${firebaseConfigState.projectId})`
+            : status === "error"
+            ? "Firebase: เชื่อมต่อผิดพลาด"
+            : "Firebase: ยังไม่เชื่อมต่อ (คลิกตั้งค่า)";
+        }
+
+        if (authBtn && authLabel) {
+          authBtn.className = "fb-status-pill " + (status === "connected" ? "connected" : status === "error" ? "error" : "");
+          authLabel.textContent = status === "connected"
+            ? `เชื่อมต่อ Firebase แล้ว (${firebaseConfigState.projectId})`
+            : "ตั้งค่าเชื่อมต่อ Firebase API Key";
+        }
+
+        if (detailEl) {
+          detailEl.innerHTML = detailText || (status === "connected"
+            ? `สถานะปัจจุบัน: <strong style="color:var(--ok);">เชื่อมต่อ Firebase (${escapeHtml(firebaseConfigState.dbMode.toUpperCase())} - ${escapeHtml(firebaseConfigState.projectId)}) ซิงค์ข้อมูลเรียลไทม์</strong>`
+            : `สถานะปัจจุบัน: <strong>ทำงานแบบออฟไลน์ (บันทึกในเครื่อง LocalStorage)</strong>`);
+        }
+      }
+
+      function populateFirebaseFormFields() {
+        if ($("#fb-api-key")) $("#fb-api-key").value = firebaseConfigState.apiKey || "";
+        if ($("#fb-auth-domain")) $("#fb-auth-domain").value = firebaseConfigState.authDomain || "";
+        if ($("#fb-project-id")) $("#fb-project-id").value = firebaseConfigState.projectId || "";
+        if ($("#fb-database-url")) $("#fb-database-url").value = firebaseConfigState.databaseURL || "";
+        if ($("#fb-storage-bucket")) $("#fb-storage-bucket").value = firebaseConfigState.storageBucket || "";
+        if ($("#fb-messaging-sender-id")) $("#fb-messaging-sender-id").value = firebaseConfigState.messagingSenderId || "";
+        if ($("#fb-app-id")) $("#fb-app-id").value = firebaseConfigState.appId || "";
+        if ($("#fb-db-mode")) $("#fb-db-mode").value = firebaseConfigState.dbMode || "firestore";
+        if ($("#fb-doc-path")) $("#fb-doc-path").value = firebaseConfigState.docPath || "holoyo_kku_store";
+
+        if ($("#modal-fb-apikey")) $("#modal-fb-apikey").value = firebaseConfigState.apiKey || "";
+        if ($("#modal-fb-projectid")) $("#modal-fb-projectid").value = firebaseConfigState.projectId || "";
+        if ($("#modal-fb-mode")) $("#modal-fb-mode").value = firebaseConfigState.dbMode || "firestore";
+        if ($("#modal-fb-dburl")) $("#modal-fb-dburl").value = firebaseConfigState.databaseURL || "";
+        if ($("#modal-fb-path")) $("#modal-fb-path").value = firebaseConfigState.docPath || "holoyo_kku_store";
+      }
+
+      function parseFirebaseSnippetText(rawText) {
+        if (!rawText || !rawText.trim()) return false;
+        const extractKey = (k) => {
+          const regex = new RegExp(`["']?${k}["']?\\s*:\\s*["']([^"']+)["']`);
+          const m = rawText.match(regex);
+          return m ? m[1].trim() : "";
+        };
+        const apiKey = extractKey("apiKey");
+        const authDomain = extractKey("authDomain");
+        const projectId = extractKey("projectId");
+        const databaseURL = extractKey("databaseURL");
+        const storageBucket = extractKey("storageBucket");
+        const messagingSenderId = extractKey("messagingSenderId");
+        const appId = extractKey("appId");
+
+        if (!apiKey && !projectId) {
+          showToast("ไม่พบค่า apiKey หรือ projectId ในข้อความที่วาง", "warn");
+          return false;
+        }
+        if (apiKey) firebaseConfigState.apiKey = apiKey;
+        if (authDomain) firebaseConfigState.authDomain = authDomain;
+        if (projectId) firebaseConfigState.projectId = projectId;
+        if (databaseURL) {
+          firebaseConfigState.databaseURL = databaseURL;
+        }
+        if (storageBucket) firebaseConfigState.storageBucket = storageBucket;
+        if (messagingSenderId) firebaseConfigState.messagingSenderId = messagingSenderId;
+        if (appId) firebaseConfigState.appId = appId;
+
+        populateFirebaseFormFields();
+        showToast("แยกค่า Firebase Config ลงในช่องเรียบร้อยแล้ว", "ok");
+        return true;
+      }
+
+      function getCloudPayload() {
+        return {
+          updatedAt: new Date().toISOString(),
+          users: state.users || [],
+          products: state.products || [],
+          partners: state.partners || [],
+          categories: state.categories || [],
+          historyLogs: state.historyLogs || [],
+          poHistory: state.poHistory || [],
+          shopHeader: state.shopHeader || "Holoyo",
+          branchHeader: state.branchHeader || "ศูนย์อาหารโรงชาย KKU",
+          shopLogo: state.shopLogo || ""
+        };
+      }
+
+      function applyCloudPayload(data) {
+        if (!data || typeof data !== "object") return;
+        isApplyingRemoteUpdate = true;
+        try {
+          if (Array.isArray(data.users)) state.users = data.users;
+          if (Array.isArray(data.products) && data.products.length > 0) state.products = data.products;
+          if (Array.isArray(data.partners) && data.partners.length > 0) state.partners = data.partners;
+          if (Array.isArray(data.categories) && data.categories.length > 0) state.categories = data.categories;
+          if (Array.isArray(data.historyLogs)) state.historyLogs = data.historyLogs;
+          if (Array.isArray(data.poHistory)) state.poHistory = data.poHistory;
+          if (data.shopHeader) state.shopHeader = data.shopHeader;
+          if (data.branchHeader) state.branchHeader = data.branchHeader;
+          if (data.shopLogo !== undefined) state.shopLogo = data.shopLogo;
+
+          updateAuthRoleHelper();
+          renderAll(true); // skip re-pushing to cloud
+        } finally {
+          isApplyingRemoteUpdate = false;
+        }
+      }
+
+      function pushStateToFirebase(showSuccessToast = false) {
+        if (!fbConnected || isApplyingRemoteUpdate) return;
+        const payload = getCloudPayload();
+
+        if (firebaseConfigState.dbMode === "rtdb" && fbRtdbRef) {
+          fbRtdbRef.set(payload)
+            .then(() => {
+              if (showSuccessToast) showToast("☁️ ซิงค์ข้อมูลขึ้น Firebase Realtime Database สำเร็จ", "ok");
+            })
+            .catch((err) => {
+              console.error("RTDB write error:", err);
+              if (showSuccessToast) showToast("เกิดข้อผิดพลาดในการบันทึกขึ้น RTDB: " + err.message, "error");
+            });
+        } else if (fbFirestoreDocRef) {
+          fbFirestoreDocRef.set(payload, { merge: true })
+            .then(() => {
+              if (showSuccessToast) showToast("☁️ ซิงค์ข้อมูลขึ้น Cloud Firestore สำเร็จ", "ok");
+            })
+            .catch((err) => {
+              console.error("Firestore write error:", err);
+              if (showSuccessToast) showToast("เกิดข้อผิดพลาดในการบันทึกขึ้น Firestore: " + err.message, "error");
+            });
+        }
+      }
+
+      function pullStateFromFirebase(showSuccessToast = true) {
+        if (!fbConnected) {
+          showToast("กรุณาตั้งค่าเชื่อมต่อ Firebase ก่อนดึงข้อมูล", "warn");
+          return;
+        }
+        if (firebaseConfigState.dbMode === "rtdb" && fbRtdbRef) {
+          fbRtdbRef.once("value")
+            .then((snap) => {
+              const val = snap.val();
+              if (val) {
+                applyCloudPayload(val);
+                if (showSuccessToast) showToast("📥 ดึงข้อมูลล่าสุดจาก Firebase RTDB สำเร็จ", "ok");
+              } else {
+                pushStateToFirebase(true);
+              }
+            })
+            .catch((err) => {
+              showToast("ดึงข้อมูลไม่สำเร็จ: " + err.message, "error");
+            });
+        } else if (fbFirestoreDocRef) {
+          fbFirestoreDocRef.get()
+            .then((doc) => {
+              if (doc.exists) {
+                applyCloudPayload(doc.data());
+                if (showSuccessToast) showToast("📥 ดึงข้อมูลล่าสุดจาก Cloud Firestore สำเร็จ", "ok");
+              } else {
+                pushStateToFirebase(true);
+              }
+            })
+            .catch((err) => {
+              showToast("ดึงข้อมูลไม่สำเร็จ: " + err.message, "error");
+            });
+        }
+      }
+
+      function initFirebaseConnection(silent = false) {
+        if (!window.firebase) {
+          updateFirebaseStatusUI("error", "ไม่พบไลบรารี Firebase SDK (ตรวจสอบอินเทอร์เน็ต)");
+          return;
+        }
+        const apiKey = (firebaseConfigState.apiKey || "").trim();
+        const projectId = (firebaseConfigState.projectId || "").trim();
+        if (!apiKey || !projectId) {
+          updateFirebaseStatusUI("disconnected");
+          return;
+        }
+
+        try {
+          if (fbUnsubscribe) {
+            try { fbUnsubscribe(); } catch (e) {}
+            fbUnsubscribe = null;
+          }
+          if (fbRtdbRef) {
+            try { fbRtdbRef.off(); } catch (e) {}
+            fbRtdbRef = null;
+          }
+
+          const cfg = {
+            apiKey: apiKey,
+            authDomain: firebaseConfigState.authDomain || `${projectId}.firebaseapp.com`,
+            projectId: projectId,
+            databaseURL: firebaseConfigState.databaseURL || `about:invalid#zPythonSafez`,
+            storageBucket: firebaseConfigState.storageBucket || `${projectId}.appspot.com`,
+            messagingSenderId: firebaseConfigState.messagingSenderId || "",
+            appId: firebaseConfigState.appId || ""
+          };
+
+          const appName = "holoyo-app-" + Date.now();
+          fbAppInstance = firebase.initializeApp(cfg, appName);
+          const cleanPath = (firebaseConfigState.docPath || "holoyo_kku_store").replace(/^\/+|\/+$/g, "");
+
+          if (firebaseConfigState.dbMode === "rtdb") {
+            const db = fbAppInstance.database();
+            fbRtdbRef = db.ref(cleanPath);
+            fbRtdbRef.on("value", (snapshot) => {
+              updateFirebaseStatusUI("connected");
+              const val = snapshot.val();
+              if (val) {
+                applyCloudPayload(val);
+              } else {
+                pushStateToFirebase(false);
+              }
+            }, (err) => {
+              console.error("Firebase RTDB Error:", err);
+              updateFirebaseStatusUI("error", `เชื่อมต่อ RTDB ไม่สำเร็จ: ${escapeHtml(err.message)}`);
+              if (!silent) showToast("Firebase RTDB Error: " + err.message, "error");
+            });
+          } else {
+            const db = fbAppInstance.firestore();
+            fbFirestoreDocRef = db.collection("malatang_stores").doc(cleanPath);
+            fbUnsubscribe = fbFirestoreDocRef.onSnapshot((doc) => {
+              updateFirebaseStatusUI("connected");
+              if (doc.exists) {
+                applyCloudPayload(doc.data());
+              } else {
+                pushStateToFirebase(false);
+              }
+            }, (err) => {
+              console.error("Firebase Firestore Error:", err);
+              updateFirebaseStatusUI("error", `เชื่อมต่อ Firestore ไม่สำเร็จ: ${escapeHtml(err.message)}`);
+              if (!silent) showToast("Firebase Firestore Error: " + err.message, "error");
+            });
+          }
+
+          if (!silent) {
+            showToast(`🔗 เชื่อมต่อ Firebase โปรเจกต์ "${projectId}" เรียบร้อยแล้ว`, "ok");
+          }
+        } catch (err) {
+          console.error("Firebase Init Error:", err);
+          updateFirebaseStatusUI("error", `ตั้งค่า Firebase ไม่ถูกต้อง: ${escapeHtml(err.message)}`);
+          if (!silent) showToast("ตั้งค่า Firebase ไม่ถูกต้อง: " + err.message, "error");
+        }
+      }
+
+      function saveFirebaseConfigToStorage() {
+        try {
+          localStorage.setItem("malatang_firebase_config", JSON.stringify(firebaseConfigState));
+        } catch (e) {}
+      }
+
+      function loadFirebaseConfigFromStorage() {
+        try {
+          const saved = localStorage.getItem("malatang_firebase_config");
+          if (saved) {
+            const parsed = JSON.parse(saved);
+            if (parsed && typeof parsed === "object") {
+              firebaseConfigState = { ...firebaseConfigState, ...parsed };
+            }
+          }
+        } catch (e) {}
+      }
+
+      function saveStateToLocalStorage(skipCloudSync = false) {
         try {
           localStorage.setItem("malatang_users", JSON.stringify(state.users));
           localStorage.setItem("malatang_products", JSON.stringify(state.products));
@@ -1933,12 +2262,18 @@
           localStorage.setItem("malatang_history_logs", JSON.stringify(state.historyLogs));
           localStorage.setItem("malatang_shop_header", state.shopHeader);
           localStorage.setItem("malatang_branch_header", state.branchHeader);
+          localStorage.setItem("malatang_shop_logo", state.shopLogo);
           localStorage.setItem("malatang_po_history", JSON.stringify(state.poHistory));
+
           if (state.currentUser) {
             localStorage.setItem("malatang_current_user_name", state.currentUser.username);
           }
         } catch (e) {
           console.error("Failed to save state to localStorage", e);
+        }
+
+        if (!skipCloudSync && fbConnected && !isApplyingRemoteUpdate) {
+          pushStateToFirebase(false);
         }
       }
 
@@ -1988,6 +2323,97 @@
         }
       }
 
+      // Firebase Config Event Listeners
+      $("#btn-parse-fb-json").addEventListener("click", () => {
+        parseFirebaseSnippetText($("#fb-raw-json").value);
+      });
+
+      $("#btn-modal-parse-fb").addEventListener("click", () => {
+        parseFirebaseSnippetText($("#modal-fb-raw").value);
+      });
+
+      $("#firebase-config-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        firebaseConfigState.apiKey = $("#fb-api-key").value.trim();
+        firebaseConfigState.projectId = $("#fb-project-id").value.trim();
+        firebaseConfigState.dbMode = $("#fb-db-mode").value;
+        firebaseConfigState.authDomain = $("#fb-auth-domain").value.trim();
+        firebaseConfigState.databaseURL = $("#fb-database-url").value.trim();
+        firebaseConfigState.storageBucket = $("#fb-storage-bucket").value.trim();
+        firebaseConfigState.messagingSenderId = $("#fb-messaging-sender-id").value.trim();
+        firebaseConfigState.appId = $("#fb-app-id").value.trim();
+        firebaseConfigState.docPath = $("#fb-doc-path").value.trim() || "holoyo_kku_store";
+
+        saveFirebaseConfigToStorage();
+        populateFirebaseFormFields();
+        initFirebaseConnection(false);
+      });
+
+      $("#btn-fb-disconnect").addEventListener("click", () => {
+        if (fbUnsubscribe) {
+          try { fbUnsubscribe(); } catch (e) {}
+          fbUnsubscribe = null;
+        }
+        if (fbRtdbRef) {
+          try { fbRtdbRef.off(); } catch (e) {}
+          fbRtdbRef = null;
+        }
+        firebaseConfigState.apiKey = "";
+        firebaseConfigState.projectId = "";
+        saveFirebaseConfigToStorage();
+        populateFirebaseFormFields();
+        updateFirebaseStatusUI("disconnected");
+        showToast("ยกเลิกการเชื่อมต่อ Firebase แล้ว (ทำงานในโหมด LocalStorage)", "info");
+      });
+
+      $("#btn-fb-push-now").addEventListener("click", () => {
+        if (!fbConnected) {
+          showToast("กรุณาบันทึก API Key และเชื่อมต่อ Firebase ก่อนอัปโหลด", "warn");
+          return;
+        }
+        pushStateToFirebase(true);
+      });
+
+      $("#btn-fb-pull-now").addEventListener("click", () => {
+        pullStateFromFirebase(true);
+      });
+
+      // Open Firebase Modal from Auth or Header
+      function openFirebaseModal() {
+        populateFirebaseFormFields();
+        $("#firebase-modal").style.display = "flex";
+      }
+
+      $("#btn-auth-fb-config").addEventListener("click", openFirebaseModal);
+      $("#btn-header-fb-status").addEventListener("click", openFirebaseModal);
+      $("#btn-fb-modal-close").addEventListener("click", () => {
+        $("#firebase-modal").style.display = "none";
+      });
+      $("#btn-fb-modal-cancel").addEventListener("click", () => {
+        $("#firebase-modal").style.display = "none";
+      });
+      $("#btn-fb-modal-save").addEventListener("click", () => {
+        const apiKey = $("#modal-fb-apikey").value.trim();
+        const projectId = $("#modal-fb-projectid").value.trim();
+        if (!apiKey || !projectId) {
+          showToast("กรุณากรอก API Key และ Project ID ให้ครบถ้วน", "warn");
+          return;
+        }
+        firebaseConfigState.apiKey = apiKey;
+        firebaseConfigState.projectId = projectId;
+        firebaseConfigState.dbMode = $("#modal-fb-mode").value;
+        firebaseConfigState.databaseURL = $("#modal-fb-dburl").value.trim();
+        firebaseConfigState.docPath = $("#modal-fb-path").value.trim() || "holoyo_kku_store";
+
+        saveFirebaseConfigToStorage();
+        populateFirebaseFormFields();
+        initFirebaseConnection(false);
+        $("#firebase-modal").style.display = "none";
+      });
+
+      // =========================================================
+      // NOTIFICATIONS & AUTH
+      // =========================================================
       function addSystemAlert(text, type = "warn") {
         const timeStr = new Date().toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" });
         state.alerts.unshift({
@@ -2003,7 +2429,6 @@
         const list = $("#bell-list");
         const badge = $("#bell-badge");
         if (!list || !badge) return;
-
         const unreadCount = state.alerts.length;
         if (unreadCount > 0) {
           badge.textContent = unreadCount;
@@ -2011,12 +2436,10 @@
         } else {
           badge.style.display = "none";
         }
-
         if (state.alerts.length === 0) {
           list.innerHTML = `<div style="font-size:12px; color:var(--muted); text-align:center; padding:16px;">ไม่มีรายการแจ้งเตือนใหม่</div>`;
           return;
         }
-
         list.innerHTML = state.alerts.map(a => `
           <div class="notification-item ${escapeHtml(a.type)}">
             <div style="font-weight:600; font-size:12px; display:flex; justify-content:space-between; margin-bottom:2px;">
@@ -2032,13 +2455,10 @@
         e.stopPropagation();
         $("#bell-dropdown").classList.toggle("show");
       });
-
       document.addEventListener("click", () => {
         $("#bell-dropdown").classList.remove("show");
       });
-
       $("#bell-dropdown").addEventListener("click", (e) => e.stopPropagation());
-
       $("#btn-clear-alerts").addEventListener("click", () => {
         state.alerts = [];
         renderNotificationCenter();
@@ -2078,7 +2498,6 @@
         e.preventDefault();
         const usernameInput = $("#login-user").value.trim().toLowerCase();
         const passwordInput = $("#login-pass").value;
-
         const user = state.users.find(u => u.username === usernameInput && u.password === passwordInput);
         if (user) {
           if (!user.isApproved) {
@@ -2099,32 +2518,26 @@
         e.preventDefault();
         const usernameInput = $("#reg-user").value.trim().toLowerCase();
         const passwordInput = $("#reg-pass").value;
-
         if (!usernameInput || !passwordInput) {
           showAuthFeedback("กรุณากรอกชื่อผู้ใช้และรหัสผ่านให้ครบถ้วน", "error");
           return;
         }
-
         if (state.users.some(u => u.username === usernameInput)) {
           showAuthFeedback("❌ มีชื่อผู้ใช้นี้อยู่ในระบบแล้ว กรุณาใช้ชื่ออื่น หรือเข้าสู่ระบบ", "error");
           showToast("มีชื่อผู้ใช้นี้อยู่ในระบบแล้ว", "error");
           return;
         }
-
         const hasApprovedSuperAdmin = state.users.some(u => u.role === "Super Admin" && u.isApproved);
         const isFirstSuperAdmin = !hasApprovedSuperAdmin;
-
         const newUser = {
           username: usernameInput,
           password: passwordInput,
           role: isFirstSuperAdmin ? "Super Admin" : "Staff",
           isApproved: isFirstSuperAdmin ? true : false
         };
-
         state.users.push(newUser);
         saveStateToLocalStorage();
         $("#form-auth-register").reset();
-
         if (isFirstSuperAdmin) {
           state.currentUser = newUser;
           showToast(`👑 ลงทะเบียนสำเร็จ! เข้าสู่ระบบในฐานะ Super Admin (${newUser.username})`, "ok");
@@ -2140,11 +2553,9 @@
         $("#auth-view").style.display = "none";
         $("#main-app").style.display = "block";
         $("#auth-feedback").className = "auth-feedback";
-
         try {
           localStorage.setItem("malatang_current_user_name", state.currentUser.username);
         } catch (err) {}
-
         $("#header-user-display").textContent = state.currentUser.username;
         const badge = $("#header-role-badge");
         badge.textContent = state.currentUser.role;
@@ -2164,11 +2575,9 @@
         const todayStr = new Date().toISOString().slice(0, 10);
         if (!$("#in-date").value) $("#in-date").value = todayStr;
         if (!$("#out-date").value) $("#out-date").value = todayStr;
-        if (!$("#order-date").value) $("#order-date").value = "2026-11-22";
-
+        if (!$("#order-date").value) $("#order-date").value = todayStr;
         $("#po-header-shop").value = state.shopHeader;
         $("#po-header-branch").value = state.branchHeader;
-
         addSystemAlert(`ผู้ใช้ "${state.currentUser.username}" เข้าสู่ระบบแล้ว`, "info");
         renderAll();
       }
@@ -2190,11 +2599,9 @@
         e.stopPropagation();
         dropdownMenu.classList.toggle("show");
       });
-
       document.addEventListener("click", () => {
         dropdownMenu.classList.remove("show");
       });
-
       dropdownMenu.addEventListener("click", (e) => e.stopPropagation());
 
       dropdownMenu.querySelectorAll(".dropdown-item-btn").forEach((btn) => {
@@ -2235,7 +2642,6 @@
       function recordTransaction(type, prod, qty, targetDate, note) {
         const dateNow = new Date().toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" });
         const id = "tx-" + Date.now() + Math.random();
-        
         state.historyLogs.unshift({
           id,
           type,
@@ -2249,7 +2655,6 @@
           unit: prod.unit,
           note: note || "-"
         });
-
         if (Number(prod.stock) <= Number(prod.minStock)) {
           addSystemAlert(`⚠️ สินค้า "${prod.name} (${prod.code})" ต่ำกว่าจุดสั่งซื้อ! สต็อกปัจจุบัน: ${prod.stock} ${prod.unit}`, "warn");
         }
@@ -2510,7 +2915,6 @@
           const weeklyForecast = Number((item.dailyUsage * 7).toFixed(2));
           const monthlyForecast = Number((item.dailyUsage * 30).toFixed(2));
           const actPeriod = Number((actualPeriodUsage[item.id] || 0).toFixed(2));
-
           return `
             <tr>
               <td><strong>${escapeHtml(item.code)}</strong></td>
@@ -2568,7 +2972,52 @@
         });
       }
 
-      // pull items from purchase order into receiving queue
+      // Form Stock-In Single Item
+      $("#stock-in-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const itemId = $("#in-item-select").value;
+        const qty = parseFloat($("#in-qty").value);
+        const targetDate = $("#in-date").value || new Date().toISOString().slice(0, 10);
+        const note = $("#in-note").value.trim() || "บันทึกของเข้ารายชิ้น";
+
+        const prod = state.products.find(p => p.id === itemId);
+        if (!prod || isNaN(qty) || qty <= 0) {
+          showToast("กรุณาเลือกสินค้าและระบุจำนวนที่ถูกต้อง", "warn");
+          return;
+        }
+        prod.stock = Number((prod.stock + qty).toFixed(2));
+        recordTransaction("IN", prod, qty, targetDate, note);
+        $("#in-qty").value = "";
+        $("#in-note").value = "";
+        showToast(`✅ รับเข้า "${prod.name}" +${qty} ${prod.unit} เรียบร้อยแล้ว`, "ok");
+        renderAll();
+      });
+
+      // Form Stock-Out Single Item
+      $("#stock-out-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const itemId = $("#out-item-select").value;
+        const qty = parseFloat($("#out-qty").value);
+        const targetDate = $("#out-date").value || new Date().toISOString().slice(0, 10);
+        const note = $("#out-note").value.trim() || "บันทึกเบิกใช้ด่วน";
+
+        const prod = state.products.find(p => p.id === itemId);
+        if (!prod || isNaN(qty) || qty <= 0) {
+          showToast("กรุณาเลือกสินค้าและระบุจำนวนเบิกที่ถูกต้อง", "warn");
+          return;
+        }
+        if (prod.stock < qty) {
+          showToast(`สต็อกไม่เพียงพอ! ปัจจุบันมี ${prod.stock} ${prod.unit}`, "error");
+          return;
+        }
+        prod.stock = Number((prod.stock - qty).toFixed(2));
+        recordTransaction("OUT", prod, qty, targetDate, note);
+        $("#out-qty").value = "";
+        $("#out-note").value = "";
+        showToast(`📤 เบิกใช้ "${prod.name}" -${qty} ${prod.unit} เรียบร้อยแล้ว`, "info");
+        renderAll();
+      });
+
       function pullPurchaseOrderToStockIn(partnerId = "ALL", onlyReorder = true) {
         let matchedCount = 0;
         state.products.forEach((item) => {
@@ -2579,7 +3028,6 @@
             matchedCount++;
           }
         });
-
         const partnerLabel = partnerId === "ALL" ? "ทุกพาร์ทเนอร์" : getPartnerById(partnerId).name;
         state.lastPulledPoInfo = {
           partnerName: partnerLabel,
@@ -2587,17 +3035,14 @@
           onlyReorder,
           timestamp: new Date().toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" })
         };
-
         if (partnerId !== "ALL") {
           $("#in-filter-partner").value = partnerId;
         }
-
         renderStockInView();
-
         if (matchedCount > 0) {
-          showToast(`📥 ดึงรายการจากใบสั่งซื้อ (${partnerLabel}) จำนวน ${matchedCount} รายการ มาใส่ช่องรอตรวจรับแล้ว กรุณาตรวจสอบก่อนกดยืนยันรับเข้าจริง`, "info");
+          showToast(`📥 ดึงรายการจากใบสั่งซื้อ (${partnerLabel}) จำนวน ${matchedCount} รายการ มาใส่ช่องรอตรวจรับแล้ว`, "info");
         } else {
-          showToast(`ไม่พบรายการสั่งซื้อตามเงื่อนไขที่เลือก (ลองติ๊กออก 'เฉพาะสินค้าที่ถึงจุดสั่งซื้อ')`, "warn");
+          showToast(`ไม่พบรายการสั่งซื้อตามเงื่อนไขที่เลือก`, "warn");
         }
       }
 
@@ -2619,15 +3064,12 @@
           const val = parseFloat(state.tempStockInAmounts[id]);
           return !isNaN(val) && val > 0;
         });
-
         if (idsToReceive.length === 0) {
           showToast("⚠️ ยังไม่มีรายการที่ระบุจำนวนรับเข้า", "warn");
           return;
         }
-
         const targetDate = $("#in-date").value || new Date().toISOString().slice(0, 10);
         let receivedCount = 0;
-
         idsToReceive.forEach((id) => {
           const amt = parseFloat(state.tempStockInAmounts[id]);
           const prod = state.products.find(p => p.id === id);
@@ -2638,7 +3080,6 @@
             receivedCount++;
           }
         });
-
         state.lastPulledPoInfo = null;
         addSystemAlert(`✅ ตรวจรับสินค้าจากใบสั่งซื้อเข้าสต็อกจริงรวม ${receivedCount} รายการ (วันที่: ${formatDateTh(targetDate)})`, "ok");
         showToast(`✅ ยืนยันรับของเข้าสต็อกจริงสำเร็จรวม ${receivedCount} รายการ!`, "ok");
@@ -2695,7 +3136,6 @@
           const partner = getPartnerById(item.partnerId);
           const prefilledVal = state.tempStockInAmounts[item.id] !== undefined ? state.tempStockInAmounts[item.id] : "";
           const isHighlighted = Number(prefilledVal) > 0;
-
           return `
             <tr class="js-stock-in-row" data-id="${escapeHtml(item.id)}" style="${isHighlighted ? 'background: #ebfbee;' : ''}">
               <td>${thumb}</td>
@@ -2814,7 +3254,6 @@
           const thumb = item.image
             ? `<img src="${item.image}" alt="${escapeHtml(item.name)}" class="item-thumb">`
             : `<div class="item-thumb-placeholder">ไม่มีรูป</div>`;
-
           return `
             <tr>
               <td>${thumb}</td>
@@ -2905,6 +3344,53 @@
         });
       }
 
+      // Stock Check Buttons
+      $("#btn-check-fill-current").addEventListener("click", () => {
+        state.products.forEach(p => {
+          state.tempActualCounts[p.id] = Number(p.stock);
+        });
+        renderStockCheckView();
+        showToast("ดึงยอดสต็อกปัจจุบันมาใส่ช่องนับจริงแล้ว", "info");
+      });
+
+      $("#btn-check-clear-all").addEventListener("click", () => {
+        state.tempActualCounts = {};
+        renderStockCheckView();
+        showToast("ล้างช่องนับสต็อกทั้งหมดแล้ว", "info");
+      });
+
+      $("#btn-check-cancel").addEventListener("click", () => {
+        state.tempActualCounts = {};
+        renderStockCheckView();
+        switchTab("dashboard");
+      });
+
+      $("#btn-check-submit-adjust").addEventListener("click", () => {
+        const ids = Object.keys(state.tempActualCounts);
+        if (ids.length === 0) {
+          showToast("ยังไม่มีรายการที่กรอกยอดนับจริง", "warn");
+          return;
+        }
+        const todayStr = new Date().toISOString().slice(0, 10);
+        let adjustedCount = 0;
+        ids.forEach(id => {
+          const actualVal = parseFloat(state.tempActualCounts[id]);
+          const prod = state.products.find(p => p.id === id);
+          if (prod && !isNaN(actualVal) && actualVal >= 0) {
+            const oldStock = prod.stock;
+            if (oldStock !== actualVal) {
+              const diff = Number((actualVal - oldStock).toFixed(2));
+              prod.stock = actualVal;
+              recordTransaction("AUDIT", prod, actualVal, todayStr, `เช็คสต็อกจริง (เดิม ${oldStock} -> นับได้ ${actualVal}, ส่วนต่าง ${diff > 0 ? '+' + diff : diff})`);
+              adjustedCount++;
+            }
+          }
+        });
+        state.tempActualCounts = {};
+        showToast(`💾 ปรับปรุงสต็อกจากผลตรวจนับจริงสำเร็จ (${adjustedCount} รายการที่มีส่วนต่าง)`, "ok");
+        renderAll();
+      });
+
       function renderStockCheckView() {
         const container = $("#stock-check-container");
         const search = $("#check-search").value.trim().toLowerCase();
@@ -2929,7 +3415,6 @@
             : `<div class="item-thumb-placeholder">ไม่มีรูป</div>`;
           const category = getCategoryById(item.categoryId);
           const savedCount = state.tempActualCounts[item.id] !== undefined ? state.tempActualCounts[item.id] : "";
-
           return `
             <tr class="js-check-row" data-id="${escapeHtml(item.id)}">
               <td>${thumb}</td>
@@ -2977,7 +3462,6 @@
             const sysVal = parseFloat(row.querySelector(".js-check-sys-val").textContent) || 0;
             const actualVal = parseFloat(input.value);
             const discCell = row.querySelector(".js-check-discrepancy");
-
             if (isNaN(actualVal)) {
               delete state.tempActualCounts[id];
               discCell.innerHTML = `<span class="discrepancy-badge discrepancy-none">-</span>`;
@@ -3006,14 +3490,11 @@
         const partner = getPartnerById(partnerId);
         const area = $("#order-output-area");
 
-        // Get all products for this partner
         const partnerProducts = state.products.filter(item => item.partnerId === partnerId);
 
-        // Initialize selectedOrderProductIds if partner has changed or threshold has changed
-        if (state.lastSelectedPartnerId !== partnerId || state.lastSelectedOnlyThreshold !== onlyThreshold) {
+        if (state.lastSelectedPartnerId !== partnerId || state.lastSelectedOnlyThreshold !== onlyThreshold || !Array.isArray(state.selectedOrderProductIds)) {
           state.lastSelectedPartnerId = partnerId;
           state.lastSelectedOnlyThreshold = onlyThreshold;
-          
           const defaultItems = partnerProducts.filter((item) => {
             if (Number(item.orderQty) <= 0) return false;
             if (onlyThreshold) {
@@ -3026,10 +3507,8 @@
 
         const items = partnerProducts.filter(item => state.selectedOrderProductIds.includes(item.id));
 
-        // Let's generate the dropdown selector for manual adding of items
         let selectorHtml = "";
         if (partnerProducts.length > 0) {
-          // Exclude already selected items from the dropdown options so the list stays clean
           const unselectedProducts = partnerProducts.filter(item => !state.selectedOrderProductIds.includes(item.id));
           const optionsHtml = unselectedProducts.map(item => `
             <option value="${item.id}">[${escapeHtml(item.code)}] ${escapeHtml(item.name)} (มีอยู่: ${item.stock} ${escapeHtml(item.unit)}, จุดสั่ง: ${item.minStock})</option>
@@ -3046,7 +3525,7 @@
             <div style="margin-bottom:20px; background:var(--surface-alt); padding:16px; border-radius:var(--radius); border:1px solid var(--border);" class="no-print">
               <div style="display:flex; gap:12px; align-items:flex-end; flex-wrap:wrap; margin-bottom:12px;">
                 <div style="flex:1; min-width:240px;" class="field">
-                  <label style="font-weight:700; font-size:14px; margin-bottom:6px; display:block;">➕ เลือกเพิ่มวัตถิบเข้าตารางใบสั่งซื้อด้วยตนเอง (เลือกจากรายชื่อวัตถุดิบ):</label>
+                  <label style="font-weight:700; font-size:14px; margin-bottom:6px; display:block;">➕ เลือกเพิ่มวัตถุดิบเข้าตารางใบสั่งซื้อด้วยตนเอง:</label>
                   <select id="select-po-manual-add" class="select" style="border-color:var(--brand); box-shadow: 0 0 0 1px var(--brand);">
                     <option value="">-- คลิกเพื่อค้นหา/เลือกวัตถุดิบอื่นเพิ่มเติม --</option>
                     ${optionsHtml}
@@ -3058,12 +3537,11 @@
                   <button type="button" class="btn btn-secondary btn-sm" id="btn-po-select-below" style="padding:10px 16px; font-weight:700;">⚠️ สั่งซื้อเฉพาะที่ต่ำกว่าจุดสั่ง</button>
                 </div>
               </div>
-              
               <div style="font-size:13px; font-weight:700; margin-bottom:8px; color:var(--muted);">
                 📋 รายการวัตถุดิบที่เลือกไว้สั่งในบิลรอบนี้ (${items.length} รายการ):
               </div>
               <div style="display:flex; flex-wrap:wrap; gap:8px;">
-                ${badgesHtml || '<span style="font-size:13px; color:var(--muted); font-style:italic;">ยังไม่มีสินค้าเลือกสั่งซื้อในรอบนี้ (กรุณาเลือกจากดร็อปดาวน์ด้านบน)</span>'}
+                ${badgesHtml || '<span style="font-size:13px; color:var(--muted); font-style:italic;">ยังไม่มีสินค้าเลือกสั่งซื้อในรอบนี้</span>'}
               </div>
             </div>
           `;
@@ -3073,7 +3551,7 @@
           area.innerHTML = selectorHtml + `
             <div class="empty-state">
               <h4>ไม่มีรายการสินค้าในใบสั่งซื้อสำหรับพาร์ทเนอร์ "${escapeHtml(partner.name)}"</h4>
-              <p>กรุณาเลือกวัตถุดิบจากดร็อปดาวน์ด้านบนเพื่อเพิ่มสินค้าเข้าใบสั่งซื้อ หรือสลับตัวกรองจุดสั่งซื้อด้านบน</p>
+              <p>กรุณาเลือกวัตถุดิบจากดร็อปดาวน์ด้านบนเพื่อเพิ่มสินค้าเข้าใบสั่งซื้อ</p>
             </div>
           `;
           bindSelectorEvents(area);
@@ -3081,7 +3559,6 @@
         }
 
         if (partner.format === "makro") {
-          // Makro Table with Images matching uploaded image layout with specified date
           const rowsHtml = items.map((item, idx) => {
             const imgSrc = item.image || NO_IMG_SVG;
             return `
@@ -3105,7 +3582,6 @@
               <div style="display:flex; gap:8px; flex-wrap:wrap;">
                 <button type="button" class="btn btn-ok btn-sm" id="btn-po-pull-to-receive">📥 ดึงรายการใบสั่งซื้อนี้ไปตรวจรับเข้าสต็อก</button>
                 <button type="button" class="btn btn-secondary btn-sm" id="btn-trigger-notification">🔔 ส่งแจ้งเตือนคำสั่งซื้อ</button>
-                <button type="button" class="btn btn-primary btn-sm" id="btn-print-makro-po">🖨️ พิมพ์ใบสั่งซื้อพร้อมรูปภาพ (Print / PDF)</button>
               </div>
             </div>
             <div class="makro-po-wrapper">
@@ -3136,31 +3612,15 @@
           `;
 
           area.querySelectorAll(".makro-po-note-input").forEach((inp) => {
-            inp.addEventListener("input", (e) => {
+            inp.addEventListener("change", (e) => {
               const prod = state.products.find((p) => p.id === e.target.dataset.id);
               if (prod) {
                 prod.note = e.target.value;
+                saveStateToLocalStorage();
               }
             });
           });
-
-          const printBtn = $("#btn-print-makro-po");
-          if (printBtn) {
-            printBtn.addEventListener("click", () => {
-              state.poHistory.unshift({
-                id: "po-" + Date.now(),
-                partnerName: partner.name,
-                date: formattedDateTh,
-                itemCount: items.length,
-                sender: state.currentUser ? state.currentUser.username : "ระบบ"
-              });
-              saveStateToLocalStorage();
-              renderOrderHistoryList();
-              window.print();
-            });
-          }
         } else {
-          // Text Copy Format matching prompt example: -D01 เต้าหูปลา 7 pcs
           const lines = items.map((item) => `-${item.code} ${item.name} ${item.orderQty} ${item.unit}`);
           const textBlock = `📅 วันที่สั่งซื้อ: ${formattedDateTh}\nพาร์ทเนอร์: ${partner.name}\n-----------------------------\n` + lines.join("\n\n");
 
@@ -3208,7 +3668,6 @@
           });
         }
 
-        // Bind custom simulated notification sending button
         const notifyBtn = $("#btn-trigger-notification");
         if (notifyBtn) {
           notifyBtn.addEventListener("click", () => {
@@ -3220,7 +3679,6 @@
       }
 
       function bindSelectorEvents(area) {
-        // Dropdown selection event
         const manualSelect = area.querySelector("#select-po-manual-add");
         if (manualSelect) {
           manualSelect.addEventListener("change", (e) => {
@@ -3231,8 +3689,6 @@
             }
           });
         }
-
-        // Remove badge events
         area.querySelectorAll(".js-po-remove-badge").forEach(btn => {
           btn.addEventListener("click", () => {
             const id = btn.dataset.id;
@@ -3240,8 +3696,6 @@
             renderOrderOutput();
           });
         });
-
-        // Button select all
         const btnAll = area.querySelector("#btn-po-select-all");
         if (btnAll) {
           btnAll.addEventListener("click", () => {
@@ -3251,8 +3705,6 @@
             renderOrderOutput();
           });
         }
-
-        // Button select none
         const btnNone = area.querySelector("#btn-po-select-none");
         if (btnNone) {
           btnNone.addEventListener("click", () => {
@@ -3260,8 +3712,6 @@
             renderOrderOutput();
           });
         }
-
-        // Button select below threshold
         const btnBelow = area.querySelector("#btn-po-select-below");
         if (btnBelow) {
           btnBelow.addEventListener("click", () => {
@@ -3290,6 +3740,15 @@
       $("#btn-modal-send-line").addEventListener("click", () => {
         const partnerName = $("#modal-partner-name").value;
         const orderDate = $("#modal-order-date").value;
+        state.poHistory.unshift({
+          id: "po-" + Date.now(),
+          partnerName: partnerName,
+          date: orderDate,
+          itemCount: (state.selectedOrderProductIds || []).length,
+          sender: state.currentUser ? state.currentUser.username : "ระบบ"
+        });
+        saveStateToLocalStorage();
+        renderOrderHistoryList();
         addSystemAlert(`🔔 ส่งแจ้งเตือนใบสั่งซื้อสำหรับ ${partnerName} (${orderDate}) เรียบร้อยแล้ว (รอรับของเข้าสต็อกจริง)`, "info");
         showToast(`🟢 บันทึกการส่งใบสั่งซื้อไปยัง ${partnerName} เรียบร้อยแล้ว`, "ok");
         $("#notification-modal").style.display = "none";
@@ -3304,16 +3763,13 @@
         }
       });
 
-      // Render Order History List inside Orders tab
       function renderOrderHistoryList() {
         const container = $("#po-history-list");
         if (!container) return;
-
         if (state.poHistory.length === 0) {
-          container.innerHTML = `<div style="text-align:center; padding: 12px; color:var(--muted); font-size:13px;">ยังไม่มีประวัติการส่งออกใบสั่งซื้อในอุปกรณ์นี้</div>`;
+          container.innerHTML = `<div style="text-align:center; padding: 12px; color:var(--muted); font-size:13px;">ยังไม่มีประวัติการส่งออกใบสั่งซื้อ</div>`;
           return;
         }
-
         container.innerHTML = state.poHistory.map(h => `
           <div style="display:flex; justify-content:space-between; align-items:center; border-bottom: 1px solid var(--border); padding: 8px 0;">
             <div>
@@ -3339,6 +3795,295 @@
       $("#order-only-threshold").addEventListener("change", renderOrderOutput);
       $("#order-date").addEventListener("input", renderOrderOutput);
 
+      // =========================================================
+      // PRODUCTS MANAGEMENT (TAB 6) & SETTINGS (TAB 7)
+      // =========================================================
+      $("#prod-img-preview").src = NO_IMG_SVG;
+
+      $("#prod-img-file").addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          currentUploadedImageData = ev.target.result;
+          $("#prod-img-preview").src = currentUploadedImageData;
+        };
+        reader.readAsDataURL(file);
+      });
+
+      $("#btn-clear-img").addEventListener("click", () => {
+        currentUploadedImageData = "";
+        $("#prod-img-file").value = "";
+        $("#prod-img-preview").src = NO_IMG_SVG;
+      });
+
+      function startEditProduct(prodId) {
+        const prod = state.products.find(p => p.id === prodId);
+        if (!prod) return;
+        $("#product-form-title").textContent = `แก้ไขสินค้า: ${prod.code}`;
+        $("#prod-id").value = prod.id;
+        $("#prod-code").value = prod.code;
+        $("#prod-unit").value = prod.unit;
+        $("#prod-name").value = prod.name;
+        $("#prod-category").value = prod.categoryId;
+        $("#prod-partner").value = prod.partnerId;
+        $("#prod-stock").value = prod.stock;
+        $("#prod-daily").value = prod.dailyUsage;
+        $("#prod-min").value = prod.minStock;
+        $("#prod-order-qty").value = prod.orderQty;
+        $("#prod-note").value = prod.note || "";
+        currentUploadedImageData = prod.image || "";
+        $("#prod-img-preview").src = currentUploadedImageData || NO_IMG_SVG;
+        $("#btn-cancel-edit").style.display = "inline-flex";
+      }
+
+      function resetProductForm() {
+        $("#product-form").reset();
+        $("#prod-id").value = "";
+        $("#product-form-title").textContent = "เพิ่มสินค้าใหม่";
+        currentUploadedImageData = "";
+        $("#prod-img-preview").src = NO_IMG_SVG;
+        $("#btn-cancel-edit").style.display = "none";
+      }
+
+      $("#btn-cancel-edit").addEventListener("click", resetProductForm);
+
+      $("#product-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const existingId = $("#prod-id").value;
+        const code = $("#prod-code").value.trim();
+        const unit = $("#prod-unit").value.trim();
+        const name = $("#prod-name").value.trim();
+        const categoryId = $("#prod-category").value;
+        const partnerId = $("#prod-partner").value;
+        const stock = parseFloat($("#prod-stock").value) || 0;
+        const dailyUsage = parseFloat($("#prod-daily").value) || 0;
+        const minStock = parseFloat($("#prod-min").value) || 0;
+        const orderQty = parseFloat($("#prod-order-qty").value) || 1;
+        const note = $("#prod-note").value.trim();
+
+        if (existingId) {
+          const prod = state.products.find(p => p.id === existingId);
+          if (prod) {
+            prod.code = code;
+            prod.unit = unit;
+            prod.name = name;
+            prod.categoryId = categoryId;
+            prod.partnerId = partnerId;
+            prod.stock = stock;
+            prod.dailyUsage = dailyUsage;
+            prod.minStock = minStock;
+            prod.orderQty = orderQty;
+            prod.note = note;
+            prod.image = currentUploadedImageData;
+            showToast(`บันทึกการแก้ไข "${name}" เรียบร้อยแล้ว`, "ok");
+          }
+        } else {
+          state.products.unshift({
+            id: "prod-" + Date.now(),
+            code,
+            name,
+            categoryId,
+            partnerId,
+            stock,
+            dailyUsage,
+            minStock,
+            orderQty,
+            unit,
+            note,
+            image: currentUploadedImageData
+          });
+          showToast(`เพิ่มสินค้า "${name}" เข้าสู่ระบบเรียบร้อยแล้ว`, "ok");
+        }
+        resetProductForm();
+        renderAll();
+      });
+
+      function renderProductsManageList() {
+        const container = $("#products-manage-list");
+        if (!container) return;
+        if (state.products.length === 0) {
+          container.innerHTML = `<div class="empty-state"><p>ยังไม่มีรายการสินค้าในระบบ</p></div>`;
+          return;
+        }
+        const rows = state.products.map(item => {
+          const partner = getPartnerById(item.partnerId);
+          const thumb = item.image
+            ? `<img src="${item.image}" alt="${escapeHtml(item.name)}" class="item-thumb">`
+            : `<div class="item-thumb-placeholder">ไม่มีรูป</div>`;
+          return `
+            <tr>
+              <td>${thumb}</td>
+              <td><strong>${escapeHtml(item.code)}</strong></td>
+              <td>
+                <div style="font-weight:600;">${escapeHtml(item.name)}</div>
+                <div class="helper-text">${escapeHtml(partner.name)}</div>
+              </td>
+              <td class="num">${item.stock} ${escapeHtml(item.unit)}</td>
+              <td class="num">${item.orderQty} ${escapeHtml(item.unit)}</td>
+              <td class="num">
+                <div style="display:inline-flex; gap:6px;">
+                  <button type="button" class="btn btn-secondary btn-sm js-prod-edit" data-id="${escapeHtml(item.id)}">แก้ไข</button>
+                  <button type="button" class="btn btn-danger btn-sm js-prod-del" data-id="${escapeHtml(item.id)}">ลบ</button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join("");
+
+        container.innerHTML = `
+          <div class="table-wrap" style="max-height:540px; overflow-y:auto;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>รูป</th>
+                  <th>รหัส</th>
+                  <th>ชื่อสินค้า / พาร์ทเนอร์</th>
+                  <th class="num">คงเหลือ</th>
+                  <th class="num">ยอดสั่ง PO</th>
+                  <th class="num">จัดการ</th>
+                </tr>
+              </thead>
+              <tbody>${rows}</tbody>
+            </table>
+          </div>
+        `;
+
+        container.querySelectorAll(".js-prod-edit").forEach(btn => {
+          btn.addEventListener("click", () => startEditProduct(btn.dataset.id));
+        });
+        container.querySelectorAll(".js-prod-del").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const id = btn.dataset.id;
+            const prod = state.products.find(p => p.id === id);
+            state.products = state.products.filter(p => p.id !== id);
+            if (prod) showToast(`ลบสินค้า "${prod.name}" เรียบร้อยแล้ว`, "info");
+            renderAll();
+          });
+        });
+      }
+
+      function renderPartnersAndCategories() {
+        const pList = $("#partner-list");
+        if (pList) {
+          pList.innerHTML = state.partners.map(p => `
+            <div class="tag-row">
+              <div class="tag-info">
+                <strong>${escapeHtml(p.name)}</strong>
+                <span class="partner-type-badge ${p.format === 'makro' ? 'makro' : ''}">
+                  ${p.format === 'makro' ? 'ตารางพร้อมรูปภาพ (Makro)' : 'ข้อความคัดลอก'}
+                </span>
+              </div>
+              <button type="button" class="btn btn-danger btn-sm js-del-partner" data-id="${escapeHtml(p.id)}">ลบ</button>
+            </div>
+          `).join("");
+
+          pList.querySelectorAll(".js-del-partner").forEach(btn => {
+            btn.addEventListener("click", () => {
+              if (state.partners.length <= 1) {
+                showToast("ต้องมีพาร์ทเนอร์อย่างน้อย 1 รายการ", "warn");
+                return;
+              }
+              state.partners = state.partners.filter(p => p.id !== btn.dataset.id);
+              renderAll();
+            });
+          });
+        }
+
+        const cList = $("#category-list");
+        if (cList) {
+          cList.innerHTML = state.categories.map(c => `
+            <div class="tag-row">
+              <div class="tag-info">
+                <strong>${escapeHtml(c.name)}</strong>
+              </div>
+              <button type="button" class="btn btn-danger btn-sm js-del-cat" data-id="${escapeHtml(c.id)}">ลบ</button>
+            </div>
+          `).join("");
+
+          cList.querySelectorAll(".js-del-cat").forEach(btn => {
+            btn.addEventListener("click", () => {
+              if (state.categories.length <= 1) {
+                showToast("ต้องมีหมวดหมู่อย่างน้อย 1 หมวดหมู่", "warn");
+                return;
+              }
+              state.categories = state.categories.filter(c => c.id !== btn.dataset.id);
+              renderAll();
+            });
+          });
+        }
+      }
+
+      $("#partner-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name = $("#partner-name").value.trim();
+        const format = $("#partner-format").value;
+        if (!name) return;
+        state.partners.push({ id: "p-" + Date.now(), name, format });
+        $("#partner-name").value = "";
+        showToast(`เพิ่มพาร์ทเนอร์ "${name}" เรียบร้อยแล้ว`, "ok");
+        renderAll();
+      });
+
+      $("#category-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name = $("#category-name").value.trim();
+        if (!name) return;
+        state.categories.push({ id: "c-" + Date.now(), name });
+        $("#category-name").value = "";
+        showToast(`เพิ่มหมวดหมู่ "${name}" เรียบร้อยแล้ว`, "ok");
+        renderAll();
+      });
+
+      $("#po-header-shop").addEventListener("input", (e) => {
+        state.shopHeader = e.target.value;
+        saveStateToLocalStorage();
+      });
+
+      $("#po-header-branch").addEventListener("input", (e) => {
+        state.branchHeader = e.target.value;
+        saveStateToLocalStorage();
+      });
+
+      function renderShopLogo() {
+        const containers = [
+          $("#auth-logo-img-container"),
+          $("#header-logo-img-container"),
+          $("#setting-logo-preview-container")
+        ];
+        containers.forEach(box => {
+          if (!box) return;
+          if (state.shopLogo) {
+            box.innerHTML = `<img src="${state.shopLogo}" alt="Logo" style="width:100%; height:100%; object-fit:cover;">`;
+          } else {
+            box.textContent = "辣";
+          }
+        });
+        const clearBtn = $("#btn-clear-shop-logo");
+        if (clearBtn) clearBtn.style.display = state.shopLogo ? "inline-flex" : "none";
+      }
+
+      $("#setting-logo-file").addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          state.shopLogo = ev.target.result;
+          renderAll();
+          showToast("อัปเดตโลโก้ร้านเรียบร้อยแล้ว", "ok");
+        };
+        reader.readAsDataURL(file);
+      });
+
+      $("#btn-clear-shop-logo").addEventListener("click", () => {
+        state.shopLogo = "";
+        $("#setting-logo-file").value = "";
+        renderAll();
+      });
+
+      // =========================================================
+      // HISTORY & AUDIT LOGS
+      // =========================================================
       function renderHistoryInLogs() {
         const stockInLogs = state.historyLogs.filter(log => log.type === "IN");
         const container = $("#stock-in-log-list");
@@ -3346,7 +4091,6 @@
           container.innerHTML = `<div class="empty-state" style="padding:20px 10px;"><p>ยังไม่มีประวัติการนำเข้าสินค้า</p></div>`;
           return;
         }
-
         container.innerHTML = stockInLogs.map(log => `
           <div class="log-item">
             <div>
@@ -3406,18 +4150,15 @@
             if (tx) startEditTransaction(tx);
           });
         });
-
         container.querySelectorAll(".js-del-tx").forEach((btn) => {
           btn.addEventListener("click", () => {
-            if (confirm("ลบรายการประวัติและปรับคืนสต็อกก่อนหน้าอัตโนมัติ?")) {
-              const txId = btn.dataset.id;
-              const tx = state.historyLogs.find(l => l.id === txId);
-              if (tx) {
-                adjustStockDelta(tx.type, tx.itemId, tx.qty, 0);
-                state.historyLogs = state.historyLogs.filter(l => l.id !== txId);
-                showToast("ลบรายการบันทึกและปรับยอดสต็อกคืนเรียบร้อย", "info");
-                renderAll();
-              }
+            const txId = btn.dataset.id;
+            const tx = state.historyLogs.find(l => l.id === txId);
+            if (tx) {
+              adjustStockDelta(tx.type, tx.itemId, tx.qty, 0);
+              state.historyLogs = state.historyLogs.filter(l => l.id !== txId);
+              showToast("ลบรายการบันทึกและปรับยอดสต็อกคืนเรียบร้อย", "info");
+              renderAll();
             }
           });
         });
@@ -3443,7 +4184,6 @@
         const newQty = parseFloat($("#edit-tx-qty").value);
         const newDate = $("#edit-tx-date").value;
         const newNote = $("#edit-tx-note").value.trim();
-
         const tx = state.historyLogs.find(l => l.id === txId);
         if (tx && !isNaN(newQty)) {
           adjustStockDelta(tx.type, tx.itemId, tx.qty, newQty);
@@ -3457,6 +4197,12 @@
         }
       });
 
+      $("#btn-clear-all-logs").addEventListener("click", () => {
+        state.historyLogs = [];
+        showToast("ล้างประวัติบันทึกทั้งหมดเรียบร้อยแล้ว", "info");
+        renderAll();
+      });
+
       function renderAuditLogsTable() {
         const body = $("#audit-table-body");
         if (!body) return;
@@ -3464,7 +4210,6 @@
           body.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--muted); padding:32px;">ไม่มีข้อมูลประวัติบันทึก</td></tr>`;
           return;
         }
-
         body.innerHTML = state.historyLogs.map(log => {
           let badgeColorStyle = "background:var(--surface-alt); color:var(--muted);";
           let actionLabel = "เช็คสต็อกจริง";
@@ -3475,7 +4220,6 @@
             badgeColorStyle = "background:var(--brand-soft); color:var(--brand-accent);";
             actionLabel = "เบิกใช้";
           }
-
           return `
             <tr>
               <td style="font-size:12px; color:var(--muted);">${log.timestamp}</td>
@@ -3494,7 +4238,6 @@
         const container = $("#pending-approvals-container");
         if (!container) return;
         const pendingUsers = state.users.filter(u => !u.isApproved);
-
         if (pendingUsers.length === 0) {
           container.innerHTML = `
             <div style="font-size:13px; color:var(--muted); text-align:center; padding:16px; background:var(--surface-alt); border-radius:var(--radius-sm);">
@@ -3503,7 +4246,6 @@
           `;
           return;
         }
-
         const rows = pendingUsers.map(u => `
           <div class="tag-row" style="margin-bottom:8px;">
             <div class="tag-info">
@@ -3543,7 +4285,6 @@
         });
       }
 
-      // Forecasting Toggle button handler
       $("#btn-toggle-forecasting").addEventListener("click", () => {
         const container = $("#dashboard-forecasting-card");
         if (container.style.display === "none") {
@@ -3556,46 +4297,21 @@
         }
       });
 
-      // Global Search in Stock Dashboard
       $("#stock-search").addEventListener("input", renderDashboard);
       $("#stock-filter-partner").addEventListener("change", renderDashboard);
       $("#stock-filter-category").addEventListener("change", renderDashboard);
       $("#stock-filter-status").addEventListener("change", renderDashboard);
-
       $("#in-search").addEventListener("input", renderStockInView);
       $("#in-filter-category").addEventListener("change", renderStockInView);
       $("#in-filter-partner").addEventListener("change", renderStockInView);
-
       $("#out-search").addEventListener("input", renderStockOutView);
       $("#out-filter-category").addEventListener("change", renderStockOutView);
       $("#out-filter-partner").addEventListener("change", renderStockOutView);
-
       $("#check-search").addEventListener("input", renderStockCheckView);
       $("#check-filter-category").addEventListener("change", renderStockCheckView);
       $("#check-filter-partner").addEventListener("change", renderStockCheckView);
 
-      $("#btn-load-examples").addEventListener("click", () => {
-        state.products = getExampleProducts();
-        saveStateToLocalStorage();
-        renderAll();
-        showToast("โหลดรายการสินค้าตั้งต้น (Makro 40 รายการ + รหัส D) เรียบร้อยแล้ว", "ok");
-      });
-
-      $("#btn-export-csv").addEventListener("click", () => {
-        let csv = "รหัส,ชื่อวัตถุดิบ,คงเหลือ,จุดสั่งซื้อ,จำนวนที่ต้องสั่ง,หน่วย\n";
-        state.products.forEach(p => {
-          csv += `"${p.code}","${p.name}",${p.stock},${p.minStock},${p.orderQty},"${p.unit}"\n`;
-        });
-        const blob = new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8;" });
-        const link = document.createElement("a");
-        link.href = URL.createObjectURL(blob);
-        link.setAttribute("download", "รายงานสต็อก_หม่าล่าทั่ง.csv");
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-      });
-
-      function renderAll() {
+      function renderAll(skipCloudSync = false) {
         renderSelectOptions();
         renderDashboard();
         renderStockInView();
@@ -3609,21 +4325,24 @@
         renderNotificationCenter();
         renderShopLogo();
         renderOrderHistoryList();
-        saveStateToLocalStorage();
+        saveStateToLocalStorage(skipCloudSync);
         if (state.currentUser && state.currentUser.role === "Super Admin") {
           renderAuditLogsTable();
           renderPendingApprovals();
         }
       }
 
+      // Initialize App State & Firebase
       loadStateFromLocalStorage();
+      loadFirebaseConfigFromStorage();
+      populateFirebaseFormFields();
+      initFirebaseConnection(true);
       updateAuthRoleHelper();
 
       let sessionUser = null;
       try {
         sessionUser = localStorage.getItem("malatang_current_user_name");
       } catch (err) {}
-
       const matchedUser = state.users.find(u => u.username === sessionUser && u.isApproved);
       if (matchedUser) {
         state.currentUser = matchedUser;
@@ -3631,7 +4350,7 @@
       } else {
         $("#auth-view").style.display = "flex";
         $("#main-app").style.display = "none";
-        renderAll();
+        renderAll(true);
       }
     })();
   </script>
