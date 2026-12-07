@@ -1991,7 +1991,12 @@
             ? `Firebase: ซิงค์ออนไลน์ (${firebaseConfigState.projectId})`
             : status === "error"
             ? "Firebase: เชื่อมต่อผิดพลาด"
-            : "Firebase: ยังไม่เชื่อมต่อ (คลิกตั้งค่า)";
+            : "Firebase: ยังไม่เชื่อมต่อ";
+          if (status === "error" && detailText) {
+            headerBtn.title = "เหตุผลที่ขัดข้อง: " + detailText;
+          } else {
+            headerBtn.title = "สถานะเชื่อมต่อ Firebase";
+          }
         }
 
         if (authBtn && authLabel) {
