@@ -1976,6 +1976,20 @@
       // =========================================================
       // FIREBASE CONNECTION & REALTIME SYNC LOGIC
       // =========================================================
+      function getFirebaseErrorMessageThai(errorStr) {
+        const lower = String(errorStr || "").toLowerCase();
+        if (lower.includes("permission-denied") || lower.includes("insufficient permissions") || lower.includes("permission")) {
+          return "❌ สิทธิ์การเข้าถึงฐานข้อมูลถูกปฏิเสธ (Permission Denied)\n👉 วิธีแก้: ไปที่ Firebase Console -> Firestore Database -> Rules และตั้งค่ากฎเป็น:\nallow read, write: if true;";
+        }
+        if (lower.includes("api key not valid") || lower.includes("invalid-api-key") || lower.includes("api key")) {
+          return "❌ API Key ไม่ถูกต้อง\n👉 วิธีแก้: ตรวจสอบว่าคัดลอก apiKey มาใส่ใน index.html ถูกต้องและไม่มีช่องว่างเกินมา";
+        }
+        if (lower.includes("project-not-found") || lower.includes("project_not_found") || lower.includes("not-found")) {
+          return "❌ ไม่พบโปรเจกต์ Firebase หรือยังไม่ได้สร้างฐานข้อมูล\n👉 วิธีแก้: ตรวจสอบ projectId และตรวจสอบว่ากดปุ่ม 'Create Database' ใน Firebase Console แล้ว";
+        }
+        return errorStr;
+      }
+
       function updateFirebaseStatusUI(status, detailText) {
         const headerBtn = $("#btn-header-fb-status");
         const headerText = $("#header-fb-text");
@@ -1993,7 +2007,7 @@
             ? "Firebase: เชื่อมต่อผิดพลาด"
             : "Firebase: ยังไม่เชื่อมต่อ";
           if (status === "error" && detailText) {
-            headerBtn.title = "เหตุผลที่ขัดข้อง: " + detailText;
+            headerBtn.title = getFirebaseErrorMessageThai(detailText);
           } else {
             headerBtn.title = "สถานะเชื่อมต่อ Firebase";
           }
