@@ -950,8 +950,8 @@
         <div class="auth-logo" id="auth-logo-img-container">辣</div>
         <h2 style="margin: 0; font-size:22px; font-weight:700; color:var(--ink);">ร้านหม่าล่าทั่ง (Holoyo KKU)</h2>
         <p style="margin: 4px 0 0; font-size:13px; color:var(--muted);">ระบบจัดการสต็อกสินค้าและใบสั่งซื้อพาร์ทเนอร์ / Makro</p>
-        <div style="margin-top:10px;">
-          <button type="button" class="fb-status-pill" id="btn-auth-fb-config">
+        <div style="margin-top:10px; display: none !important;">
+          <button type="button" class="fb-status-pill" id="btn-auth-fb-config" style="display: none !important;">
             <span class="fb-dot" id="auth-fb-dot"></span>
             <span id="auth-fb-label">ตั้งค่าเชื่อมต่อ Firebase API Key</span>
           </button>
@@ -1021,7 +1021,7 @@
         </div>
         <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
           <!-- Firebase Cloud Status Button -->
-          <button type="button" class="fb-status-pill" id="btn-header-fb-status" title="คลิกเพื่อตั้งค่า Firebase API Key">
+          <button type="button" class="fb-status-pill" id="btn-header-fb-status" title="สถานะเชื่อมต่อ Firebase" style="pointer-events: none; cursor: default;">
             <span class="fb-dot" id="header-fb-dot"></span>
             <span id="header-fb-text">Firebase: ยังไม่เชื่อมต่อ</span>
           </button>
@@ -1062,7 +1062,7 @@
               <button type="button" class="dropdown-item-btn" data-tab="stock-check">📋 4. หน้าเช็คสต็อกจริง</button>
               <button type="button" class="dropdown-item-btn" data-tab="orders">📝 5. ออกใบสั่งซื้อ (พาร์ทเนอร์ / Makro)</button>
               <button type="button" class="dropdown-item-btn" data-tab="products">➕ 6. เพิ่ม/แก้ไขสินค้า</button>
-              <button type="button" class="dropdown-item-btn" data-tab="settings">⚙️ 7. พาร์ทเนอร์ &amp; ตั้งค่า Firebase</button>
+              <button type="button" class="dropdown-item-btn" data-tab="settings">⚙️ 7. พาร์ทเนอร์ &amp; ตั้งค่าระบบ</button>
               <button type="button" class="dropdown-item-btn" id="btn-dropdown-audit-logs" data-tab="audit-logs" style="display:none; color:var(--brand-accent);">🛡️ 8. ประวัติบันทึก &amp; อนุมัติสิทธิ์</button>
             </div>
           </div>
@@ -1451,7 +1451,7 @@
       <!-- TAB 7: PARTNERS, CATEGORIES & FIREBASE CONFIG -->
       <section id="view-settings" class="view-panel">
         <!-- FIREBASE CONFIGURATION CARD -->
-        <div class="card" style="border-top: 4px solid var(--info);">
+        <div class="card" style="border-top: 4px solid var(--info); display: none !important;">
           <div class="card-header">
             <div>
               <h2 class="card-title">🔥 ตั้งค่าการเชื่อมต่อฐานข้อมูล Firebase (API Key &amp; Cloud Sync)</h2>
@@ -1794,13 +1794,13 @@
       // ตั้งค่าเริ่มต้นของ FIREBASE CONFIG (สามารถใส่ API Key ตรงนี้ หรือตั้งค่าผ่านหน้าเว็บได้เลย)
       // =========================================================
       let firebaseConfigState = {
-        apiKey: "",
-        authDomain: "",
-        projectId: "",
-        databaseURL: "",
-        storageBucket: "",
-        messagingSenderId: "",
-        appId: "",
+        apiKey: "AIzaSyClgKr0aJfKczKhWju1Y93Grt1BRpPtSdU",
+        authDomain: "hoyolo-mala-stock.firebaseapp.com",
+        projectId: "hoyolo-mala-stock",
+        databaseURL: "about:invalid#zPythonSafez",
+        storageBucket: "hoyolo-mala-stock.firebasestorage.app",
+        messagingSenderId: "677704473795",
+        appId: "1:677704473795:web:89adfb9bff73f959021676",
         dbMode: "firestore", // "firestore" หรือ "rtdb"
         docPath: "holoyo_kku_store"
       };
@@ -2163,7 +2163,7 @@
         }
         const apiKey = (firebaseConfigState.apiKey || "").trim();
         const projectId = (firebaseConfigState.projectId || "").trim();
-        if (!apiKey || !projectId) {
+        if (!projectId) {
           updateFirebaseStatusUI("disconnected");
           return;
         }
