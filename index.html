@@ -3582,6 +3582,7 @@
               <div style="display:flex; gap:8px; flex-wrap:wrap;">
                 <button type="button" class="btn btn-ok btn-sm" id="btn-po-pull-to-receive">📥 ดึงรายการใบสั่งซื้อนี้ไปตรวจรับเข้าสต็อก</button>
                 <button type="button" class="btn btn-secondary btn-sm" id="btn-trigger-notification">🔔 ส่งแจ้งเตือนคำสั่งซื้อ</button>
+                <button type="button" class="btn btn-primary btn-sm" id="btn-print-makro-po" style="background:#1c7ed6; border-color:#1c7ed6;">🖨️ พิมพ์ใบสั่งซื้อพร้อมรูปภาพ (Print / PDF)</button>
               </div>
             </div>
             <div class="makro-po-wrapper">
@@ -3620,6 +3621,22 @@
               }
             });
           });
+
+          const printBtn = $("#btn-print-makro-po");
+          if (printBtn) {
+            printBtn.addEventListener("click", () => {
+              state.poHistory.unshift({
+                id: "po-" + Date.now(),
+                partnerName: partner.name,
+                date: formattedDateTh,
+                itemCount: items.length,
+                sender: state.currentUser ? state.currentUser.username : "ระบบ"
+              });
+              saveStateToLocalStorage();
+              renderOrderHistoryList();
+              window.print();
+            });
+          }
         } else {
           const lines = items.map((item) => `-${item.code} ${item.name} ${item.orderQty} ${item.unit}`);
           const textBlock = `📅 วันที่สั่งซื้อ: ${formattedDateTh}\nพาร์ทเนอร์: ${partner.name}\n-----------------------------\n` + lines.join("\n\n");
