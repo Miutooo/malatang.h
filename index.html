@@ -876,6 +876,43 @@
       border-color: #111111;
       background: #fffdf9;
     }
+    .clickable-row {
+      cursor: pointer;
+      transition: background-color 0.15s;
+    }
+    .clickable-row:hover {
+      background-color: var(--surface-alt) !important;
+    }
+    @media (max-width: 600px) {
+      :root {
+        --space-6: 12px;
+        --space-4: 8px;
+        --radius: 8px;
+      }
+      body {
+        font-size: 14px;
+      }
+      .container {
+        padding: var(--space-3);
+      }
+      .card {
+        padding: var(--space-4);
+        margin-bottom: var(--space-4);
+      }
+      .brand-title {
+        font-size: 16px;
+      }
+      .brand-sub {
+        font-size: 11px;
+      }
+      .kpi-val {
+        font-size: 22px;
+      }
+      .btn {
+        padding: 8px 12px;
+        font-size: 13px;
+      }
+    }
     /* Print Stylesheet for Makro Purchase Order */
     @media print {
       @page {
@@ -1764,6 +1801,55 @@
     </div>
   </div>
 
+  <!-- Product Detail Popup Modal -->
+  <div id="product-detail-modal" class="no-print" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.6); z-index:1500; align-items:center; justify-content:center; padding:16px; backdrop-filter: blur(4px); transition: opacity 0.2s ease;">
+    <div class="card" style="max-width:480px; width:100%; margin:0; border-top: 5px solid var(--brand-accent); box-shadow: 0 12px 36px rgba(0,0,0,0.25); position:relative; overflow-y:auto; max-height:90vh; text-align:left;">
+      <button type="button" id="btn-close-detail-modal" style="position:absolute; top:16px; right:16px; background:transparent; border:none; font-size:22px; cursor:pointer; color:var(--muted); line-height:1; transition: color 0.15s;">✕</button>
+      
+      <div style="text-align:center; margin-bottom:20px; margin-top:10px;">
+        <img id="detail-modal-img" src="" alt="รูปวัตถุดิบ" style="width:140px; height:140px; object-fit:contain; border:1px solid var(--border); border-radius:12px; padding:6px; background:#fff; margin-bottom:12px; box-shadow:var(--shadow);">
+        <h3 id="detail-modal-name" style="margin:0 0 4px; font-size:20px; font-weight:700;">ชื่อวัตถุดิบ</h3>
+        <span id="detail-modal-code" class="partner-type-badge makro" style="font-size:12px; padding:4px 10px;">รหัส</span>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:12px; border-top:1px solid var(--border); padding-top:16px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px dashed var(--border); padding-bottom:8px;">
+          <span style="color:var(--muted); font-size:13.5px;">หมวดหมู่</span>
+          <strong id="detail-modal-category" style="font-size:14.5px;">หมวดหมู่</strong>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px dashed var(--border); padding-bottom:8px;">
+          <span style="color:var(--muted); font-size:13.5px;">พาร์ทเนอร์ผู้จำหน่าย</span>
+          <strong id="detail-modal-partner" style="font-size:14.5px;">พาร์ทเนอร์</strong>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px dashed var(--border); padding-bottom:8px;">
+          <span style="color:var(--muted); font-size:13.5px;">จำนวนคงเหลือปัจจุบัน</span>
+          <strong id="detail-modal-stock" style="font-size:18px; color:var(--ok);">0</strong>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px dashed var(--border); padding-bottom:8px;">
+          <span style="color:var(--muted); font-size:13.5px;">อัตราการใช้ต่อวัน</span>
+          <strong id="detail-modal-daily" style="font-size:14.5px;">0</strong>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px dashed var(--border); padding-bottom:8px;">
+          <span style="color:var(--muted); font-size:13.5px;">จุดที่ควรสั่งซื้อ (Threshold)</span>
+          <strong id="detail-modal-min" style="font-size:14.5px; color:var(--warn);">0</strong>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px dashed var(--border); padding-bottom:8px;">
+          <span style="color:var(--muted); font-size:13.5px;">จำนวนสั่งซื้อขั้นต่ำต่อบิล (PO Qty)</span>
+          <strong id="detail-modal-order-qty" style="font-size:14.5px;">0</strong>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:4px;">
+          <span style="color:var(--muted); font-size:13.5px;">หมายเหตุเพิ่มเติม</span>
+          <strong id="detail-modal-note" style="font-size:14.5px; font-weight:normal; color:var(--muted);">-</strong>
+        </div>
+      </div>
+
+      <div style="margin-top:24px; display:flex; gap:8px;">
+        <button type="button" class="btn btn-secondary" id="btn-detail-modal-close-bottom" style="flex:1;">ปิดหน้าต่าง</button>
+        <button type="button" class="btn btn-primary" id="btn-detail-modal-edit" style="flex:1;">✏️ แก้ไขข้อมูลวัตถุดิบ</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     (function () {
       const NO_IMG_SVG = "data:image/svg+xml;utf8," + encodeURIComponent(
@@ -1794,7 +1880,7 @@
       // ตั้งค่าเริ่มต้นของ FIREBASE CONFIG (สามารถใส่ API Key ตรงนี้ หรือตั้งค่าผ่านหน้าเว็บได้เลย)
       // =========================================================
       let firebaseConfigState = {
-        apiKey: "AIzaSyClgKr0aJfKczKhWju1Y93Grt1BRpPtSdU",
+        apiKey: "",
         authDomain: "hoyolo-mala-stock.firebaseapp.com",
         projectId: "hoyolo-mala-stock",
         databaseURL: "about:invalid#zPythonSafez",
@@ -2266,7 +2352,9 @@
           if (saved) {
             const parsed = JSON.parse(saved);
             if (parsed && typeof parsed === "object") {
-              firebaseConfigState = { ...firebaseConfigState, ...parsed };
+              if (parsed.apiKey && !firebaseConfigState.apiKey) {
+                firebaseConfigState = { ...firebaseConfigState, ...parsed };
+              }
             }
           }
         } catch (e) {}
@@ -2846,7 +2934,7 @@
             : `<div class="item-thumb-placeholder">ไม่มีรูป</div>`;
 
           return `
-            <tr>
+            <tr class="clickable-row" data-id="${escapeHtml(item.id)}">
               <td>${thumbHtml}</td>
               <td><strong>${escapeHtml(item.code)}</strong></td>
               <td>
@@ -2897,8 +2985,18 @@
           </div>
         `;
 
+        container.querySelectorAll(".clickable-row").forEach((tr) => {
+          tr.addEventListener("click", (e) => {
+            if (e.target.closest("button") || e.target.closest("input") || e.target.closest("select")) {
+              return;
+            }
+            openProductDetailModal(tr.dataset.id);
+          });
+        });
+
         container.querySelectorAll(".js-dash-edit").forEach((btn) => {
-          btn.addEventListener("click", () => {
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
             startEditProduct(btn.dataset.id);
             switchTab("products");
           });
@@ -3156,7 +3254,7 @@
           const prefilledVal = state.tempStockInAmounts[item.id] !== undefined ? state.tempStockInAmounts[item.id] : "";
           const isHighlighted = Number(prefilledVal) > 0;
           return `
-            <tr class="js-stock-in-row" data-id="${escapeHtml(item.id)}" style="${isHighlighted ? 'background: #ebfbee;' : ''}">
+            <tr class="js-stock-in-row clickable-row" data-id="${escapeHtml(item.id)}" style="${isHighlighted ? 'background: #ebfbee;' : ''}">
               <td>${thumb}</td>
               <td><strong>${escapeHtml(item.code)}</strong></td>
               <td>
@@ -3195,6 +3293,15 @@
             </table>
           </div>
         `;
+
+        container.querySelectorAll(".js-stock-in-row").forEach((tr) => {
+          tr.addEventListener("click", (e) => {
+            if (e.target.closest("button") || e.target.closest("input") || e.target.closest("select")) {
+              return;
+            }
+            openProductDetailModal(tr.dataset.id);
+          });
+        });
 
         container.querySelectorAll(".js-in-amt").forEach((inp) => {
           inp.addEventListener("input", (e) => {
@@ -3274,7 +3381,7 @@
             ? `<img src="${item.image}" alt="${escapeHtml(item.name)}" class="item-thumb">`
             : `<div class="item-thumb-placeholder">ไม่มีรูป</div>`;
           return `
-            <tr>
+            <tr class="clickable-row" data-id="${escapeHtml(item.id)}">
               <td>${thumb}</td>
               <td><strong>${escapeHtml(item.code)}</strong></td>
               <td>
@@ -3313,6 +3420,15 @@
             </table>
           </div>
         `;
+
+        container.querySelectorAll(".clickable-row").forEach((tr) => {
+          tr.addEventListener("click", (e) => {
+            if (e.target.closest("button") || e.target.closest("input") || e.target.closest("select")) {
+              return;
+            }
+            openProductDetailModal(tr.dataset.id);
+          });
+        });
 
         container.querySelectorAll(".btn-action-use-daily").forEach((btn) => {
           btn.addEventListener("click", () => {
@@ -3948,7 +4064,7 @@
             ? `<img src="${item.image}" alt="${escapeHtml(item.name)}" class="item-thumb">`
             : `<div class="item-thumb-placeholder">ไม่มีรูป</div>`;
           return `
-            <tr>
+            <tr class="clickable-row" data-id="${escapeHtml(item.id)}">
               <td>${thumb}</td>
               <td><strong>${escapeHtml(item.code)}</strong></td>
               <td>
@@ -3984,6 +4100,15 @@
             </table>
           </div>
         `;
+
+        container.querySelectorAll(".clickable-row").forEach((tr) => {
+          tr.addEventListener("click", (e) => {
+            if (e.target.closest("button") || e.target.closest("input") || e.target.closest("select")) {
+              return;
+            }
+            openProductDetailModal(tr.dataset.id);
+          });
+        });
 
         container.querySelectorAll(".js-prod-edit").forEach(btn => {
           btn.addEventListener("click", () => startEditProduct(btn.dataset.id));
@@ -4209,6 +4334,45 @@
         $("#edit-tx-note").value = tx.note;
         $("#edit-transaction-modal").style.display = "flex";
       }
+
+      function openProductDetailModal(prodId) {
+        const prod = state.products.find(p => p.id === prodId);
+        if (!prod) return;
+
+        const partner = getPartnerById(prod.partnerId);
+        const category = getCategoryById(prod.categoryId);
+
+        $("#detail-modal-img").src = prod.image || NO_IMG_SVG;
+        $("#detail-modal-name").textContent = prod.name;
+        $("#detail-modal-code").textContent = prod.code;
+        $("#detail-modal-category").textContent = category.name;
+        $("#detail-modal-partner").textContent = partner.name;
+        $("#detail-modal-stock").textContent = `${prod.stock} ${prod.unit}`;
+        $("#detail-modal-daily").textContent = `${prod.dailyUsage} ${prod.unit}`;
+        $("#detail-modal-min").textContent = `${prod.minStock} ${prod.unit}`;
+        $("#detail-modal-order-qty").textContent = `${prod.orderQty} ${prod.unit}`;
+        $("#detail-modal-note").textContent = prod.note || "-";
+
+        // Set Edit Button
+        const editBtn = $("#btn-detail-modal-edit");
+        editBtn.onclick = () => {
+          $("#product-detail-modal").style.display = "none";
+          startEditProduct(prod.id);
+          switchTab("products");
+        };
+
+        $("#product-detail-modal").style.display = "flex";
+      }
+
+      // Close events
+      $("#btn-close-detail-modal").onclick = () => $("#product-detail-modal").style.display = "none";
+      $("#btn-detail-modal-close-bottom").onclick = () => $("#product-detail-modal").style.display = "none";
+      window.addEventListener("click", (e) => {
+        const modal = $("#product-detail-modal");
+        if (e.target === modal) {
+          modal.style.display = "none";
+        }
+      });
 
       $("#btn-edit-tx-close").addEventListener("click", () => {
         $("#edit-transaction-modal").style.display = "none";
