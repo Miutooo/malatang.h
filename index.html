@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <!-- Firebase App, Database & Firestore Compat CDN SDKs -->
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 
@@ -1857,6 +1857,24 @@
         "<svg xmlns='http://www.w3.org/2000/svg' width='80' height='80'><rect width='100%' height='100%' fill='#f3f1ed'/><text x='50%' y='52%' font-family='sans-serif' font-size='11' text-anchor='middle' fill='#6e655f'>ไม่มีรูป</text></svg>"
       );
 
+      function sortProductsByCode(arr) {
+        if (!Array.isArray(arr)) return [];
+        return [...arr].sort((a, b) => {
+          return String(a.code || "").localeCompare(String(b.code || ""), undefined, { numeric: true, sensitivity: 'base' });
+        });
+      }
+
+      function sortProductsByCategoryAndCode(arr) {
+        if (!Array.isArray(arr)) return [];
+        return [...arr].sort((a, b) => {
+          const catA = getCategoryById(a.categoryId).name || "";
+          const catB = getCategoryById(b.categoryId).name || "";
+          const catComp = catA.localeCompare(catB, 'th');
+          if (catComp !== 0) return catComp;
+          return String(a.code || "").localeCompare(String(b.code || ""), undefined, { numeric: true, sensitivity: 'base' });
+        });
+      }
+
       function makePackageSvg(bgTop, bgBottom, badgeText, titleText, subText) {
         const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="140" viewBox="0 0 120 140">
           <defs>
@@ -2915,8 +2933,10 @@
           return matchSearch && matchPartner && matchCat && matchStatus;
         });
 
+        const sortedFiltered = sortProductsByCategoryAndCode(filtered);
+
         const container = $("#stock-table-container");
-        if (filtered.length === 0) {
+        if (sortedFiltered.length === 0) {
           container.innerHTML = `
             <div class="empty-state">
               <h4>ไม่พบรายการสินค้าตามเงื่อนไข</h4>
@@ -2926,7 +2946,8 @@
           return;
         }
 
-        const rowsHtml = filtered.map((item) => {
+        let currentCatId = null;
+        const rowsHtml = sortedFiltered.map((item) => {
           const partner = getPartnerById(item.partnerId);
           const category = getCategoryById(item.categoryId);
           const needsOrder = Number(item.stock) <= Number(item.minStock);
@@ -2934,7 +2955,19 @@
             ? `<img src="${item.image}" alt="${escapeHtml(item.name)}" class="item-thumb">`
             : `<div class="item-thumb-placeholder">ไม่มีรูป</div>`;
 
-          return `
+          let groupHeader = "";
+          if (item.categoryId !== currentCatId) {
+            currentCatId = item.categoryId;
+            groupHeader = `
+              <tr style="background: var(--surface-alt); font-weight: bold; pointer-events: none;">
+                <td colspan="9" style="text-align: left; padding: 10px 14px; color: var(--brand-accent); font-size: 13.5px;">
+                  📁 หมวดหมู่: ${escapeHtml(category.name)}
+                </td>
+              </tr>
+            `;
+          }
+
+          return groupHeader + `
             <tr class="clickable-row" data-id="${escapeHtml(item.id)}">
               <td>${thumbHtml}</td>
               <td><strong>${escapeHtml(item.code)}</strong></td>
@@ -3238,7 +3271,9 @@
           return matchSearch && matchCat && matchPart;
         });
 
-        if (filtered.length === 0) {
+        const sortedFiltered = sortProductsByCategoryAndCode(filtered);
+
+        if (sortedFiltered.length === 0) {
           container.innerHTML = `
             <div class="empty-state" style="padding: 24px;">
               <p>ไม่พบรายการสินค้าที่ตรงตามตัวกรองในขณะนี้</p>
@@ -3247,14 +3282,29 @@
           return;
         }
 
-        const rows = filtered.map((item) => {
+        let currentCatId = null;
+        const rows = sortedFiltered.map((item) => {
           const thumb = item.image
             ? `<img src="${item.image}" alt="${escapeHtml(item.name)}" class="item-thumb">`
             : `<div class="item-thumb-placeholder">ไม่มีรูป</div>`;
           const partner = getPartnerById(item.partnerId);
           const prefilledVal = state.tempStockInAmounts[item.id] !== undefined ? state.tempStockInAmounts[item.id] : "";
           const isHighlighted = Number(prefilledVal) > 0;
-          return `
+
+          let groupHeader = "";
+          if (item.categoryId !== currentCatId) {
+            currentCatId = item.categoryId;
+            const category = getCategoryById(item.categoryId);
+            groupHeader = `
+              <tr style="background: var(--surface-alt); font-weight: bold; pointer-events: none;">
+                <td colspan="7" style="text-align: left; padding: 10px 14px; color: var(--brand-accent); font-size: 13.5px;">
+                  📁 หมวดหมู่: ${escapeHtml(category.name)}
+                </td>
+              </tr>
+            `;
+          }
+
+          return groupHeader + `
             <tr class="js-stock-in-row clickable-row" data-id="${escapeHtml(item.id)}" style="${isHighlighted ? 'background: #ebfbee;' : ''}">
               <td>${thumb}</td>
               <td><strong>${escapeHtml(item.code)}</strong></td>
@@ -3540,18 +3590,34 @@
           return matchSearch && matchCat && matchPart;
         });
 
-        if (filtered.length === 0) {
+        const sortedFiltered = sortProductsByCategoryAndCode(filtered);
+
+        if (sortedFiltered.length === 0) {
           container.innerHTML = `<div class="empty-state" style="padding: 24px;"><p>ไม่พบรายการสินค้าที่ตรงตามตัวกรอง</p></div>`;
           return;
         }
 
-        const rows = filtered.map((item) => {
+        let currentCatId = null;
+        const rows = sortedFiltered.map((item) => {
           const thumb = item.image
             ? `<img src="${item.image}" alt="${escapeHtml(item.name)}" class="item-thumb">`
             : `<div class="item-thumb-placeholder">ไม่มีรูป</div>`;
           const category = getCategoryById(item.categoryId);
           const savedCount = state.tempActualCounts[item.id] !== undefined ? state.tempActualCounts[item.id] : "";
-          return `
+
+          let groupHeader = "";
+          if (item.categoryId !== currentCatId) {
+            currentCatId = item.categoryId;
+            groupHeader = `
+              <tr style="background: var(--surface-alt); font-weight: bold; pointer-events: none;">
+                <td colspan="6" style="text-align: left; padding: 10px 14px; color: var(--brand-accent); font-size: 13.5px;">
+                  📁 หมวดหมู่: ${escapeHtml(category.name)}
+                </td>
+              </tr>
+            `;
+          }
+
+          return groupHeader + `
             <tr class="js-check-row" data-id="${escapeHtml(item.id)}">
               <td>${thumb}</td>
               <td><strong>${escapeHtml(item.code)}</strong></td>
