@@ -8,10 +8,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <!-- Firebase App, Database & Firestore Compat CDN SDKs -->
-    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-
   <style>
     :root {
       --bg: #f6f6f4;
@@ -1151,6 +1150,7 @@
               <p class="card-subtitle">ยอดคงเหลือจะเพิ่มขึ้นเฉพาะเมื่อตรวจรับของเข้าสต็อกจริงในหน้า "2. บันทึกของเข้า" เท่านั้น</p>
             </div>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary btn-sm" id="btn-export-dash-csv">📤 ส่งออกรายงานสต็อก</button>
               <button type="button" class="btn btn-secondary btn-sm" id="btn-go-po-from-dash">📝 ไปหน้าออกใบสั่งซื้อ</button>
               <button type="button" class="btn btn-ok btn-sm" id="btn-go-receive-from-dash">📥 ดึงใบสั่งซื้อมาตรวจรับของเข้า</button>
               <button type="button" class="btn btn-secondary btn-sm" id="btn-load-examples">🔄 โหลดรายการตั้งต้น (Makro 40 รายการ + รหัส D)</button>
@@ -1232,7 +1232,10 @@
                   <h2 class="card-title">ตารางตรวจรับสินค้าและวัตถุดิบเข้าสต็อกจริง</h2>
                   <p class="card-subtitle">ตรวจสอบหรือแก้ไขจำนวนที่รับจริงในช่อง "จำนวนรับเข้าจริง" แล้วกด "+ รับเข้าจริง" รายชิ้น หรือกดยืนยันทั้งหมดด้านบน</p>
                 </div>
-                <button type="button" class="btn btn-secondary btn-sm" id="btn-clear-in-inputs">ล้างช่องจำนวนที่กรอกค้างไว้</button>
+                <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                  <button type="button" class="btn btn-primary btn-sm" id="btn-export-stockin-csv">📤 ส่งออกรายงานของเข้า</button>
+                  <button type="button" class="btn btn-secondary btn-sm" id="btn-clear-in-inputs">ล้างช่องจำนวนที่กรอกค้างไว้</button>
+                </div>
               </div>
               <div class="filter-bar">
                 <input type="search" id="in-search" class="input" placeholder="ค้นหาด้วยรหัส หรือ ชื่อสินค้า...">
@@ -1296,6 +1299,9 @@
                   <h2 class="card-title">ตารางบันทึกการเบิกใช้ &amp; ตัดยอดใช้รายวัน</h2>
                   <p class="card-subtitle">เบิกตรงตามวันที่ที่ระบุด้านซ้าย ยอดเบิกรายวันด่วนจะหักตามค่า "การใช้ต่อวัน"</p>
                 </div>
+                <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                  <button type="button" class="btn btn-primary btn-sm" id="btn-export-stockout-csv">📤 ส่งออกรายงานการเบิก</button>
+                </div>
               </div>
               <div class="filter-bar">
                 <input type="search" id="out-search" class="input" placeholder="ค้นหาด้วยรหัส หรือ ชื่อสินค้า...">
@@ -1329,6 +1335,7 @@
               <p class="card-subtitle">ระบุจำนวนสินค้าที่ตรวจนับได้จริง ระบบจะปรับปรุงยอดสต็อกคงเหลือปัจจุบันเป็นยอดที่นับจริงพร้อมคำนวณส่วนต่าง</p>
             </div>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary btn-sm" id="btn-export-check-csv">📤 ส่งออกผลเช็คสต็อก</button>
               <button type="button" class="btn btn-secondary btn-sm" id="btn-check-fill-current">ดึงสต็อกปัจจุบันเป็นค่าเริ่มต้น</button>
               <button type="button" class="btn btn-secondary btn-sm" id="btn-check-clear-all">ล้างจำนวนทั้งหมด</button>
             </div>
@@ -1847,6 +1854,25 @@
       <div style="margin-top:24px; display:flex; gap:8px;">
         <button type="button" class="btn btn-secondary" id="btn-detail-modal-close-bottom" style="flex:1;">ปิดหน้าต่าง</button>
         <button type="button" class="btn btn-primary" id="btn-detail-modal-edit" style="flex:1;">✏️ แก้ไขข้อมูลวัตถุดิบ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Export Report Diagnostic Modal -->
+  <div id="export-report-modal" class="no-print" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:1600; align-items:center; justify-content:center; padding:16px;">
+    <div class="card" style="max-width:540px; width:100%; margin:0; border-top: 5px solid var(--info); text-align:left;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <h3 class="card-title" id="export-modal-title" style="font-size:18px;">📤 ส่งออกรายงานเสร็จสิ้น!</h3>
+        <button type="button" id="btn-export-modal-close" style="background:transparent; border:none; font-size:18px; cursor:pointer;">✕</button>
+      </div>
+      <p class="card-subtitle" style="margin-bottom:14px;">ระบบได้จำลองการส่งออกไฟล์ CSV เรียบร้อยแล้ว (หากเปิดรันเดี่ยวภายนอกระบบพรีวิว ไฟล์จะถูกดาวน์โหลดลงเครื่องอัตโนมัติ)</p>
+      <div class="field">
+        <label>ข้อความรายงานในรูปแบบ CSV (คัดลอกไปวางใน Excel หรือ Notepad ได้ทันที)</label>
+        <textarea id="export-csv-preview" class="textarea" rows="8" style="font-family:monospace; font-size:12.5px; white-space:pre;" readonly></textarea>
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:16px;">
+        <button type="button" class="btn btn-secondary" id="btn-export-modal-cancel">ปิดหน้าต่าง</button>
+        <button type="button" class="btn btn-ok" id="btn-export-modal-copy">📋 คัดลอกรหัส CSV ไปวางใน Excel</button>
       </div>
     </div>
   </div>
@@ -2752,6 +2778,17 @@
         renderAll();
       }
 
+      $("#btn-export-dash-csv").addEventListener("click", () => {
+        const header = "รหัส,ชื่อวัตถุดิบ,หมวดหมู่,พาร์ทเนอร์ผู้จำหน่าย,สต็อกคงเหลือ,หน่วยนับ,ระดับควรสั่ง,ยอดสั่ง PO,สถานะ";
+        const rows = state.products.map(item => {
+          const cat = getCategoryById(item.categoryId).name;
+          const part = getPartnerById(item.partnerId).name;
+          const needsOrder = Number(item.stock) <= Number(item.minStock) ? "ควรสั่งซื้อ" : "เพียงพอ";
+          return [item.code, item.name, cat, part, item.stock, item.unit, item.minStock, item.orderQty, needsOrder];
+        });
+        triggerCSVExport("รายงานสต็อกคงเหลือ.csv", header, rows);
+      });
+
       $("#btn-go-po-from-dash").addEventListener("click", () => switchTab("orders"));
       $("#btn-go-receive-from-dash").addEventListener("click", () => {
         switchTab("stock-in");
@@ -3197,6 +3234,24 @@
         }
       }
 
+      $("#btn-export-stockin-csv").addEventListener("click", () => {
+        const header = "วันเวลา,วันที่ตามบิล,ผู้ดำเนินการ,รหัสสินค้า,ชื่อวัตถุดิบ,จำนวนรับเข้า,หน่วยนับ,หมายเหตุ";
+        const stockInLogs = state.historyLogs.filter(log => log.type === "IN");
+        const rows = stockInLogs.map(log => [
+          log.timestamp, log.date, log.user, log.itemCode, log.itemName, log.qty, log.unit, log.note
+        ]);
+        triggerCSVExport("รายงานนำเข้าสต็อกจริง.csv", header, rows);
+      });
+
+      $("#btn-export-stockout-csv").addEventListener("click", () => {
+        const header = "วันเวลา,วันที่ตามบิล,ผู้ดำเนินการ,ประเภท,รหัสสินค้า,ชื่อวัตถุดิบ,จำนวนเบิก,หน่วยนับ,หมายเหตุ";
+        const stockOutLogs = state.historyLogs.filter(log => log.type === "OUT" || log.type === "AUDIT");
+        const rows = stockOutLogs.map(log => [
+          log.timestamp, log.date, log.user, log.type === "AUDIT" ? "เช็คสต็อก" : "เบิกใช้", log.itemCode, log.itemName, log.qty, log.unit, log.note
+        ]);
+        triggerCSVExport("รายงานการเบิกจ่ายและส่วนต่าง.csv", header, rows);
+      });
+
       $("#btn-pull-po-to-stock-in").addEventListener("click", () => {
         const partnerId = $("#po-pull-partner-select").value || "ALL";
         const onlyReorder = $("#po-pull-only-reorder").checked;
@@ -3529,6 +3584,21 @@
           });
         });
       }
+
+      $("#btn-export-check-csv").addEventListener("click", () => {
+        const header = "รหัส,ชื่อวัตถุดิบ,หมวดหมู่,สต็อกในระบบ,สต็อกนับได้จริง,ส่วนต่าง(เกิน/ขาด),หน่วยนับ";
+        const rows = state.products.map(item => {
+          const cat = getCategoryById(item.categoryId).name;
+          const actualVal = state.tempActualCounts[item.id] !== undefined ? parseFloat(state.tempActualCounts[item.id]) : "";
+          let diffStr = "-";
+          if (actualVal !== "") {
+            const diff = Number((actualVal - item.stock).toFixed(2));
+            diffStr = diff === 0 ? "ตรงกัน" : diff > 0 ? "+" + diff : String(diff);
+          }
+          return [item.code, item.name, cat, item.stock, actualVal, diffStr, item.unit];
+        });
+        triggerCSVExport("รายงานผลการเช็คสต็อกจริง.csv", header, rows);
+      });
 
       // Stock Check Buttons
       $("#btn-check-fill-current").addEventListener("click", () => {
@@ -4440,6 +4510,50 @@
           modal.style.display = "none";
         }
       });
+
+      function triggerCSVExport(filename, csvHeader, rowsArray) {
+        let csvContent = "\ufeff" + csvHeader + "\n";
+        rowsArray.forEach(row => {
+          csvContent += row.map(val => {
+            let str = String(val ?? "").replace(/"/g, '""');
+            if (str.includes(",") || str.includes("\n") || str.includes('"')) {
+              return `"${str}"`;
+            }
+            return str;
+          }).join(",") + "\n";
+        });
+
+        // 1. In-app modal copy preview (For preview sandboxing compatibility)
+        $("#export-csv-preview").value = csvContent.replace(/^\ufeff/, "");
+        $("#export-modal-title").textContent = `📤 ส่งออกรายงาน: ${filename}`;
+        $("#export-report-modal").style.display = "flex";
+
+        // 2. Real file download (Will trigger standalone on local machine)
+        try {
+          const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement("a");
+          link.href = url;
+          link.setAttribute("download", filename);
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+        } catch (e) {
+          console.warn("Sandboxed file download failed, fallback to copyable textarea", e);
+        }
+      }
+
+      // Export modal event bindings
+      $("#btn-export-modal-close").onclick = () => $("#export-report-modal").style.display = "none";
+      $("#btn-export-modal-cancel").onclick = () => $("#export-report-modal").style.display = "none";
+      $("#btn-export-modal-copy").onclick = () => {
+        const txt = $("#export-csv-preview").value;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).then(() => {
+            showToast("คัดลอกข้อมูลรายงานรูปแบบ CSV เรียบร้อยแล้ว", "ok");
+          });
+        }
+      };
 
       $("#btn-edit-tx-close").addEventListener("click", () => {
         $("#edit-transaction-modal").style.display = "none";
