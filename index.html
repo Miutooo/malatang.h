@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <!-- Firebase App, Database & Firestore Compat CDN SDKs -->
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <style>
@@ -911,6 +911,17 @@
       .btn {
         padding: 8px 12px;
         font-size: 13px;
+      }
+      .dropdown-menu-list {
+        left: 0 !important;
+        right: auto !important;
+        width: calc(100vw - 32px) !important;
+        max-width: 290px !important;
+      }
+      .bell-dropdown {
+        left: auto !important;
+        right: -40px !important;
+        width: 280px !important;
       }
     }
     /* Print Stylesheet for Makro Purchase Order */
@@ -3132,6 +3143,7 @@
               <label style="font-size:12.5px; color:var(--muted);">สิ้นสุด:</label>
               <input type="date" id="stats-end-date" class="input input-sm" style="width:145px;" value="${state.statsEndDate}">
             </div>
+            <button type="button" class="btn btn-ok btn-sm" id="btn-apply-auto-usage" style="padding: 6px 12px; font-size:12.5px; font-weight:700;">🔄 ใช้ค่าเฉลี่ยจริงอัตโนมัติ</button>
           </div>
           <div class="table-wrap" style="max-height: 280px; overflow-y: auto;">
             <table class="data-table" style="font-size: 13px;">
@@ -3149,6 +3161,35 @@
             </table>
           </div>
         `;
+
+        const applyBtn = container.querySelector("#btn-apply-auto-usage");
+        if (applyBtn) {
+          applyBtn.addEventListener("click", () => {
+            const date1 = new Date(state.statsStartDate);
+            const date2 = new Date(state.statsEndDate);
+            const diffTime = Math.abs(date2 - date1);
+            const totalDays = Math.max(1, Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1);
+
+            let updatedCount = 0;
+            state.products.forEach(item => {
+              const totalQtyInPeriod = actualPeriodUsage[item.id] || 0;
+              const calculatedAvg = Number((totalQtyInPeriod / totalDays).toFixed(2));
+              
+              if (totalQtyInPeriod > 0) {
+                item.dailyUsage = calculatedAvg;
+                updatedCount++;
+              }
+            });
+
+            if (updatedCount > 0) {
+              addSystemAlert(`🔮 อัปเดตปริมาณใช้ต่อวันเฉลี่ยสะสมรวม ${updatedCount} รายการสำเร็จ (เฉลี่ยตามจริง)`, "ok");
+              showToast(`🔮 ปรับใช้ค่าเฉลี่ยใช้จริงต่อวันสำเร็จจำนวน ${updatedCount} รายการ!`, "ok");
+              renderAll();
+            } else {
+              showToast("ไม่พบประวัติการเบิกใช้สินค้าในช่วงที่เลือกเพื่อนำมาคำนวณเฉลี่ย", "warn");
+            }
+          });
+        }
 
         $("#stats-start-date").addEventListener("change", (e) => {
           state.statsStartDate = e.target.value;
@@ -3840,7 +3881,12 @@
                   <img src="${imgSrc}" alt="${escapeHtml(item.name)}" class="makro-po-img">
                 </td>
                 <td>${escapeHtml(item.name)}</td>
-                <td>${item.orderQty} ${escapeHtml(item.unit)}</td>
+                <td>
+                  <div style="display:inline-flex; align-items:center; gap:6px; justify-content:center;">
+                    <input type="number" class="makro-po-qty-input inline-input" data-id="${escapeHtml(item.id)}" value="${item.orderQty}" min="0.01" step="any" style="width:70px; text-align:center;">
+                    <span>${escapeHtml(item.unit)}</span>
+                  </div>
+                </td>
                 <td>
                   <input type="text" class="makro-po-note-input" data-id="${escapeHtml(item.id)}" value="${escapeHtml(item.note || '')}" placeholder="เพิ่มหมายเหตุ...">
                 </td>
@@ -3910,10 +3956,28 @@
             });
           }
         } else {
+          const editListHtml = items.map(item => `
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; padding:8px 12px; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-sm); margin-bottom:6px;">
+              <span style="font-weight:600;">[${escapeHtml(item.code)}] ${escapeHtml(item.name)}</span>
+              <div style="display:inline-flex; align-items:center; gap:6px;">
+                <label style="font-size:12px; color:var(--muted);">จำนวนสั่งซื้อ:</label>
+                <input type="number" class="makro-po-qty-input inline-input" data-id="${escapeHtml(item.id)}" value="${item.orderQty}" min="0.01" step="any" style="width:75px; text-align:center;">
+                <span style="font-size:13px; color:var(--muted);">${escapeHtml(item.unit)}</span>
+              </div>
+            </div>
+          `).join("");
+
           const lines = items.map((item) => `-${item.code} ${item.name} ${item.orderQty} ${item.unit}`);
           const textBlock = `📅 วันที่สั่งซื้อ: ${formattedDateTh}\nพาร์ทเนอร์: ${partner.name}\n-----------------------------\n` + lines.join("\n\n");
 
           area.innerHTML = selectorHtml + `
+            <div class="no-print" style="margin-bottom:12px;">
+              <strong style="font-size:14px; display:block; margin-bottom:8px;">✏️ แก้ไขจำนวนสั่งซื้อในบิลนี้:</strong>
+              <div style="max-height:180px; overflow-y:auto; background:var(--surface-alt); padding:8px; border-radius:var(--radius); border:1px solid var(--border); margin-bottom:16px;">
+                ${editListHtml}
+              </div>
+            </div>
+
             <div class="no-print" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-top:16px;">
               <div>
                 <strong>ข้อความใบสั่งซื้อสำหรับคัดลอกส่งพาร์ทเนอร์ (${escapeHtml(partner.name)})</strong>
@@ -3965,6 +4029,20 @@
         }
 
         bindSelectorEvents(area);
+
+        area.querySelectorAll(".makro-po-qty-input").forEach((inp) => {
+          inp.addEventListener("change", (e) => {
+            const prod = state.products.find((p) => p.id === e.target.dataset.id);
+            if (prod) {
+              const newQty = parseFloat(e.target.value);
+              if (!isNaN(newQty) && newQty >= 0) {
+                prod.orderQty = newQty;
+                saveStateToLocalStorage();
+                renderOrderOutput(); // recalculates in real-time!
+              }
+            }
+          });
+        });
       }
 
       function bindSelectorEvents(area) {
