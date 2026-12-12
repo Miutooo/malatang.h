@@ -8,7 +8,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <!-- Firebase App, Database & Firestore Compat CDN SDKs -->
-  <CDN SDKs -->
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
@@ -914,14 +913,10 @@
         font-size: 13px;
       }
       .dropdown-menu-list {
-        left: 0 !important;
-        right: auto !important;
         width: calc(100vw - 32px) !important;
         max-width: 290px !important;
       }
       .bell-dropdown {
-        left: auto !important;
-        right: -40px !important;
         width: 280px !important;
       }
     }
@@ -2617,7 +2612,19 @@
 
       $("#bell-btn").addEventListener("click", (e) => {
         e.stopPropagation();
-        $("#bell-dropdown").classList.toggle("show");
+        const bDropdown = $("#bell-dropdown");
+        bDropdown.classList.toggle("show");
+        if (bDropdown.classList.contains("show")) {
+          const rect = $("#bell-btn").getBoundingClientRect();
+          const viewportWidth = window.innerWidth;
+          if (rect.left < viewportWidth / 2) {
+            bDropdown.style.left = "0px";
+            bDropdown.style.right = "auto";
+          } else {
+            bDropdown.style.right = "-40px";
+            bDropdown.style.left = "auto";
+          }
+        }
       });
       document.addEventListener("click", () => {
         $("#bell-dropdown").classList.remove("show");
@@ -2762,6 +2769,17 @@
       menuTrigger.addEventListener("click", (e) => {
         e.stopPropagation();
         dropdownMenu.classList.toggle("show");
+        if (dropdownMenu.classList.contains("show")) {
+          const rect = menuTrigger.getBoundingClientRect();
+          const viewportWidth = window.innerWidth;
+          if (rect.left < viewportWidth / 2) {
+            dropdownMenu.style.left = "0px";
+            dropdownMenu.style.right = "auto";
+          } else {
+            dropdownMenu.style.right = "0px";
+            dropdownMenu.style.left = "auto";
+          }
+        }
       });
       document.addEventListener("click", () => {
         dropdownMenu.classList.remove("show");
