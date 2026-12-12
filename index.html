@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <!-- Firebase App, Database & Firestore Compat CDN SDKs -->
-    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <style>
@@ -1486,6 +1486,48 @@
                 <button type="button" class="btn btn-secondary" id="btn-cancel-edit" style="display:none;">ยกเลิก</button>
               </div>
             </form>
+          </div>
+
+          <!-- BULK IMPORT CARD -->
+          <div class="card" style="border-top: 4px solid var(--accent);">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">📥 นำเข้ารายการสินค้าแบบกลุ่ม (Bulk Import)</h2>
+                <p class="card-subtitle">คัดลอกแถวตารางจาก Excel มาวาง หรืออัปโหลดไฟล์ CSV เพื่อเพิ่มสินค้าพร้อมกันหลายรายการ</p>
+              </div>
+            </div>
+
+            <!-- Tab Selection inside Import Card -->
+            <div style="display:flex; gap:6px; margin-bottom:14px; background:var(--surface-alt); padding:3px; border-radius:6px;">
+              <button type="button" class="btn btn-secondary btn-sm" id="tab-import-paste" style="flex:1; background:var(--surface); border:none; box-shadow:var(--shadow); font-size:12px; padding:6px;">📋 วางข้อความจาก Excel</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="tab-import-file" style="flex:1; background:transparent; border:none; box-shadow:none; font-size:12px; padding:6px;">📄 อัปโหลดไฟล์ CSV</button>
+            </div>
+
+            <!-- Paste Area -->
+            <div id="import-paste-area">
+              <div class="field">
+                <label>คัดลอกแถวตารางจาก Excel แล้ววางที่นี่ (ใช้ปุ่ม Tab หรือ Comma คั่นคอลัมน์)</label>
+                <textarea id="import-text-input" class="textarea" rows="5" style="font-family:monospace; font-size:11.5px;" placeholder="ตัวอย่าง:&#10;RN01	เนื้อวัว	เนื้อสัตว์	เขียงเนื้อ	10	2	3	5	Kg	หมายเหตุ"></textarea>
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-top:6px;">
+                  <span class="helper-text">* ลำดับคอลัมน์: รหัส, ชื่อสินค้า, หมวดหมู่, พาร์ทเนอร์, สต็อก, ใช้ต่อวัน, จุดควรสั่ง, ยอดสั่ง PO, หน่วย, หมายเหตุ</span>
+                  <button type="button" class="btn btn-secondary btn-sm" id="btn-import-copy-sample" style="padding:4px 8px; font-size:11.5px;">📋 คัดลอกตัวอย่างเพื่อทดลองวาง</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- File Upload Area -->
+            <div id="import-file-area" style="display:none;">
+              <div class="field">
+                <label for="import-csv-file">เลือกไฟล์ CSV (.csv)</label>
+                <div style="display:flex; gap:8px; align-items:center;">
+                  <input type="file" id="import-csv-file" accept=".csv" class="input input-sm" style="flex:1;">
+                  <button type="button" class="btn btn-secondary btn-sm" id="btn-import-download-template" style="padding:8px 12px; font-size:12px; font-weight:600;">📥 ดาวน์โหลดไฟล์เทมเพลต CSV</button>
+                </div>
+                <span class="helper-text">* บรรทัดแรกต้องไม่มีหัวตาราง (หรือทำตามลำดับคอลัมน์ข้างต้น)</span>
+              </div>
+            </div>
+
+            <button type="button" class="btn btn-accent" id="btn-submit-bulk-import" style="width:100%; margin-top:12px; font-weight:700;">📥 ยืนยันการนำเข้าวัตถุดิบทั้งหมด</button>
           </div>
 
           <div class="card">
@@ -4528,6 +4570,172 @@
         state.shopLogo = "";
         $("#setting-logo-file").value = "";
         renderAll();
+      });
+
+      // Bulk Import Tab Toggling
+      $("#tab-import-paste").addEventListener("click", () => {
+        $("#tab-import-paste").style.background = "var(--surface)";
+        $("#tab-import-paste").style.boxShadow = "var(--shadow)";
+        $("#tab-import-file").style.background = "transparent";
+        $("#tab-import-file").style.boxShadow = "none";
+        $("#import-paste-area").style.display = "block";
+        $("#import-file-area").style.display = "none";
+      });
+
+      $("#tab-import-file").addEventListener("click", () => {
+        $("#tab-import-file").style.background = "var(--surface)";
+        $("#tab-import-file").style.boxShadow = "var(--shadow)";
+        $("#tab-import-paste").style.background = "transparent";
+        $("#tab-import-paste").style.boxShadow = "none";
+        $("#import-file-area").style.display = "block";
+        $("#import-paste-area").style.display = "none";
+      });
+
+      function parseAndImportData(text) {
+        if (!text || !text.trim()) {
+          showToast("กรุณากรอกข้อมูลหรือเลือกไฟล์ก่อนกดยืนยัน", "warn");
+          return;
+        }
+
+        const lines = text.split(/\r?\n/);
+        let importedCount = 0;
+        let updatedCount = 0;
+
+        lines.forEach(line => {
+          if (!line.trim()) return;
+          let cols = [];
+          if (line.includes("\t")) {
+            cols = line.split("\t");
+          } else if (line.includes(";")) {
+            cols = line.split(";");
+          } else {
+            cols = line.split(",");
+          }
+
+          if (cols.length < 2) return;
+
+          const code = cols[0].trim().toUpperCase();
+          const name = cols[1].trim();
+          if (!code || !name) return;
+
+          let categoryId = "c-dry";
+          if (cols[2]) {
+            const catName = cols[2].trim();
+            let catObj = state.categories.find(c => c.name.toLowerCase() === catName.toLowerCase());
+            if (!catObj) {
+              catObj = { id: "c-" + Date.now() + Math.random(), name: catName };
+              state.categories.push(catObj);
+            }
+            categoryId = catObj.id;
+          }
+
+          let partnerId = "p-general";
+          if (cols[3]) {
+            const partName = cols[3].trim();
+            let partObj = state.partners.find(p => p.name.toLowerCase() === partName.toLowerCase());
+            if (!partObj) {
+              partObj = { id: "p-" + Date.now() + Math.random(), name: partName, format: "text" };
+              state.partners.push(partObj);
+            }
+            partnerId = partObj.id;
+          }
+
+          const stock = parseFloat(cols[4]) || 0;
+          const dailyUsage = parseFloat(cols[5]) || 1;
+          const minStock = parseFloat(cols[6]) || 2;
+          const orderQty = parseFloat(cols[7]) || 5;
+          const unit = cols[8] ? cols[8].trim() : "ถุง";
+          const note = cols[9] ? cols[9].trim() : "";
+
+          let prod = state.products.find(p => p.code.toLowerCase() === code.toLowerCase());
+          if (prod) {
+            prod.name = name;
+            prod.categoryId = categoryId;
+            prod.partnerId = partnerId;
+            prod.stock = stock;
+            prod.dailyUsage = dailyUsage;
+            prod.minStock = minStock;
+            prod.orderQty = orderQty;
+            prod.unit = unit;
+            prod.note = note;
+            updatedCount++;
+          } else {
+            state.products.unshift({
+              id: "prod-" + Date.now() + Math.random(),
+              code,
+              name,
+              categoryId,
+              partnerId,
+              stock,
+              dailyUsage,
+              minStock,
+              orderQty,
+              unit,
+              note,
+              image: ""
+            });
+            importedCount++;
+          }
+        });
+
+        if (importedCount > 0 || updatedCount > 0) {
+          addSystemAlert(`📥 นำเข้าวัตถุดิบสำเร็จ (เพิ่มใหม่ ${importedCount} รายการ, อัปเดต ${updatedCount} รายการ)`, "ok");
+          showToast(`📥 นำเข้าสำเร็จ! เพิ่มใหม่ ${importedCount} รายการ, อัปเดต ${updatedCount} รายการ`, "ok");
+          $("#import-text-input").value = "";
+          $("#import-csv-file").value = "";
+          renderAll();
+        } else {
+          showToast("ไม่พบข้อมูลวัตถุดิบที่ถูกต้องสำหรับการนำเข้า", "warn");
+        }
+      }
+
+      $("#btn-submit-bulk-import").addEventListener("click", () => {
+        const isPasteTab = $("#import-paste-area").style.display !== "none";
+        if (isPasteTab) {
+          const txt = $("#import-text-input").value;
+          parseAndImportData(txt);
+        } else {
+          const fileInput = $("#import-csv-file");
+          const file = fileInput.files && fileInput.files[0];
+          if (!file) {
+            showToast("กรุณาเลือกไฟล์ CSV ก่อนกดยืนยัน", "warn");
+            return;
+          }
+          const reader = new FileReader();
+          reader.onload = (e) => {
+            parseAndImportData(e.target.result);
+          };
+          reader.readAsText(file, "UTF-8");
+        }
+      });
+
+      $("#btn-import-copy-sample").addEventListener("click", () => {
+        const sampleText = "RN01\tปลาคอดสไลด์\tอาหารแช่แข็ง\tตลาดสดเอเชีย\t15\t2\t4\t10\tถุง\tเกรดเอพิเศษ\nRN02\tเนื้อหมูบด\tเนื้อสัตว์\tฟาร์มเบทาโกร\t25\t3\t5\t15\tKg\tแพ็คแช่เย็น";
+        $("#import-text-input").value = sampleText;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(sampleText).then(() => {
+            showToast("📋 คัดลอกข้อมูลตัวอย่างลงคลิปบอร์ดและใส่ในช่องวางเรียบร้อยแล้ว ลองกด 'ยืนยันนำเข้า' ได้เลย!", "ok");
+          });
+        } else {
+          showToast("ใส่ข้อมูลตัวอย่างในช่องวางเรียบร้อยแล้ว ลองกด 'ยืนยันนำเข้า' ได้เลย!", "info");
+        }
+      });
+
+      $("#btn-import-download-template").addEventListener("click", () => {
+        const csvContent = "\ufeffรหัสสินค้า,ชื่อสินค้า,หมวดหมู่,พาร์ทเนอร์,สต็อกเริ่มต้น,ใช้ต่อวัน,จุดควรสั่ง,ยอดสั่ง PO,หน่วย,หมายเหตุ\nRN01,ปลาคอดสไลด์,อาหารแช่แข็ง,ตลาดสดเอเชีย,15,2,4,10,ถุง,เกรดเอพิเศษ\nRN02,เนื้อหมูบด,เนื้อสัตว์,ฟาร์มเบทาโกร,25,3,5,15,Kg,แพ็คแช่เย็น\n";
+        try {
+          const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement("a");
+          link.href = url;
+          link.setAttribute("download", "เทมเพลตนำเข้าวัตถุดิบ_หม่าล่าทั่ง.csv");
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          showToast("📥 ดาวน์โหลดไฟล์เทมเพลตเรียบร้อยแล้ว (สามารถนำไปเปิดแก้ไขใน Excel ได้เลย)", "ok");
+        } catch (e) {
+          showToast("ไม่สามารถดาวน์โหลดไฟล์ได้ในหน้านี้ กรุณาคัดลอกข้อมูลตัวอย่างในแถบวางข้อความแทน", "warn");
+        }
       });
 
       // =========================================================
