@@ -12,18 +12,17 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <style>
-  <style>
     :root {
-      --bg: #f6f6f4;
+      --bg: #f8f9fa;
       --surface: #ffffff;
-      --surface-alt: #f0efeb;
-      --border: #dcd8d0;
-      --ink: #111111;
-      --muted: #5c5752;
-      --brand: #111111;
+      --surface-alt: #f1f3f5;
+      --border: #e9ecef;
+      --ink: #212529;
+      --muted: #495057;
+      --brand: #c92a2a; /* Crimson Red */
       --brand-accent: #c92a2a;
-      --brand-hover: #2b2b2b;
-      --brand-soft: #fff5f5;f
+      --brand-hover: #a61e1e;
+      --brand-soft: #fff5f5;
       --brand-ink: #ffffff;
       --accent: #d9480f;
       --warn: #e67700;
@@ -42,7 +41,7 @@
       --space-5: 20px;
       --space-6: 24px;
       --space-8: 32px;
-      --font: "Thonburi", "Sarabun", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font: "Sarabun", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     }
     * {
       box-sizing: border-box;
@@ -1161,7 +1160,6 @@
               <button type="button" class="btn btn-primary btn-sm" id="btn-export-dash-csv">📤 ส่งออกรายงานสต็อก</button>
               <button type="button" class="btn btn-secondary btn-sm" id="btn-go-po-from-dash">📝 ไปหน้าออกใบสั่งซื้อ</button>
               <button type="button" class="btn btn-ok btn-sm" id="btn-go-receive-from-dash">📥 ดึงใบสั่งซื้อมาตรวจรับของเข้า</button>
-              <button type="button" class="btn btn-secondary btn-sm" id="btn-load-examples">🔄 โหลดรายการตั้งต้น (Makro 40 รายการ + รหัส D)</button>
             </div>
           </div>
 
@@ -2868,12 +2866,7 @@
         pullPurchaseOrderToStockIn($("#po-pull-partner-select").value || "ALL", $("#po-pull-only-reorder").checked);
       });
 
-      $("#btn-load-examples").addEventListener("click", () => {
-        state.products = getExampleProducts();
-        saveStateToLocalStorage();
-        renderAll();
-        showToast("โหลดรายการสินค้าตั้งต้น (Makro 40 รายการ + รหัส D) เรียบร้อยแล้ว", "ok");
-      });
+
 
       function recordTransaction(type, prod, qty, targetDate, note) {
         const dateNow = new Date().toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" });
