@@ -2278,9 +2278,9 @@
         isApplyingRemoteUpdate = true;
         try {
           if (Array.isArray(data.users)) state.users = data.users;
-          if (Array.isArray(data.products) && data.products.length > 0) state.products = data.products;
-          if (Array.isArray(data.partners) && data.partners.length > 0) state.partners = data.partners;
-          if (Array.isArray(data.categories) && data.categories.length > 0) state.categories = data.categories;
+          if (Array.isArray(data.products)) state.products = data.products;
+          if (Array.isArray(data.partners)) state.partners = data.partners;
+          if (Array.isArray(data.categories)) state.categories = data.categories;
           if (Array.isArray(data.historyLogs)) state.historyLogs = data.historyLogs;
           if (Array.isArray(data.poHistory)) state.poHistory = data.poHistory;
           if (data.shopHeader) state.shopHeader = data.shopHeader;
@@ -2495,17 +2495,17 @@
           }
           if (savedProducts) {
             const parsedProds = JSON.parse(savedProducts);
-            if (Array.isArray(parsedProds) && parsedProds.length > 0) {
+            if (Array.isArray(parsedProds)) {
               state.products = parsedProds;
             }
           }
           if (savedPartners) {
             const parsedPartners = JSON.parse(savedPartners);
-            if (Array.isArray(parsedPartners) && parsedPartners.length > 0) state.partners = parsedPartners;
+            if (Array.isArray(parsedPartners)) state.partners = parsedPartners;
           }
           if (savedCategories) {
             const parsedCats = JSON.parse(savedCategories);
-            if (Array.isArray(parsedCats) && parsedCats.length > 0) state.categories = parsedCats;
+            if (Array.isArray(parsedCats)) state.categories = parsedCats;
           }
           if (savedHistoryLogs) {
             const parsedLogs = JSON.parse(savedHistoryLogs);
