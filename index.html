@@ -11,6 +11,11 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+  <!-- JsBarcode Script Library for generating barcodes -->
+  <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
+  <!-- HTML5 QR Code Scanner Script Library for Camera Scanning -->
+  <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <style>
     :root {
       --bg: #f8f9fa;
@@ -920,6 +925,46 @@
         width: 280px !important;
       }
     }
+    /* Print Stylesheet for central PDF Report */
+    @media print {
+      body.printing-report .app-header,
+      body.printing-report .filter-bar,
+      body.printing-report .no-print,
+      body.printing-report .toast-stack,
+      body.printing-report #main-app > header,
+      body.printing-report #main-app > main > section {
+        display: none !important;
+      }
+      body.printing-report #print-preview-modal {
+        display: block !important;
+        position: static !important;
+        background: none !important;
+        padding: 0 !important;
+        overflow: visible !important;
+        z-index: auto !important;
+      }
+      body.printing-report #print-preview-modal .card {
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        max-width: 100% !important;
+        max-height: none !important;
+        overflow: visible !important;
+      }
+      body.printing-report #print-preview-modal .card-header,
+      body.printing-report #print-preview-modal .filter-bar,
+      body.printing-report #print-preview-modal .btn,
+      body.printing-report #print-preview-modal #btn-print-modal-close {
+        display: none !important;
+      }
+      body.printing-report #print-sheet-wrapper {
+        border: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        overflow: visible !important;
+      }
+    }
     /* Print Stylesheet for Makro Purchase Order */
     @media print {
       @page {
@@ -1107,6 +1152,7 @@
               <button type="button" class="dropdown-item-btn" data-tab="orders">📝 5. ออกใบสั่งซื้อ (พาร์ทเนอร์ / Makro)</button>
               <button type="button" class="dropdown-item-btn" data-tab="products">➕ 6. เพิ่ม/แก้ไขสินค้า</button>
               <button type="button" class="dropdown-item-btn" data-tab="settings">⚙️ 7. พาร์ทเนอร์ &amp; ตั้งค่าระบบ</button>
+              <button type="button" class="dropdown-item-btn" id="btn-dropdown-print-pdf" style="color:var(--brand-accent);">🖨️ พิมพ์รายงาน PDF (แยกประเภท/แหล่งซื้อ)</button>
               <button type="button" class="dropdown-item-btn" id="btn-dropdown-audit-logs" data-tab="audit-logs" style="display:none; color:var(--brand-accent);">🛡️ 8. ประวัติบันทึก &amp; อนุมัติสิทธิ์</button>
             </div>
           </div>
@@ -1157,10 +1203,17 @@
               <p class="card-subtitle">ยอดคงเหลือจะเพิ่มขึ้นเฉพาะเมื่อตรวจรับของเข้าสต็อกจริงในหน้า "2. บันทึกของเข้า" เท่านั้น</p>
             </div>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <button type="button" class="btn btn-primary btn-sm" id="btn-export-dash-csv">📤 ส่งออกรายงานสต็อก</button>
+              <button type="button" class="btn btn-primary btn-sm" id="btn-print-dash-pdf">🖨️ พิมพ์รายงานสต็อก (PDF)</button>
               <button type="button" class="btn btn-secondary btn-sm" id="btn-go-po-from-dash">📝 ไปหน้าออกใบสั่งซื้อ</button>
               <button type="button" class="btn btn-ok btn-sm" id="btn-go-receive-from-dash">📥 ดึงใบสั่งซื้อมาตรวจรับของเข้า</button>
             </div>
+          </div>
+
+          <!-- Barcode Quick Scanner Input Bar -->
+          <div style="display:flex; align-items:center; gap:12px; margin-bottom:16px; background:var(--info-soft); padding:10px 14px; border-radius:var(--radius-sm); border:1px solid #a5d8ff;" class="no-print">
+            <strong style="font-size:14px; color:#1864ab; white-space:nowrap;">🔍 ค้นหาด้วยบาร์โค้ด:</strong>
+            <div style="flex:1;"></div>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-camera-scan-dash" style="background:var(--surface); border-color:var(--border);">📷 เปิดกล้องสแกน</button>
           </div>
 
           <div class="filter-bar">
@@ -1239,10 +1292,18 @@
                   <p class="card-subtitle">ตรวจสอบหรือแก้ไขจำนวนที่รับจริงในช่อง "จำนวนรับเข้าจริง" แล้วกด "+ รับเข้าจริง" รายชิ้น หรือกดยืนยันทั้งหมดด้านบน</p>
                 </div>
                 <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-                  <button type="button" class="btn btn-primary btn-sm" id="btn-export-stockin-csv">📤 ส่งออกรายงานของเข้า</button>
+                  <button type="button" class="btn btn-primary btn-sm" id="btn-print-stockin-pdf">🖨️ พิมพ์รายงานของเข้า (PDF)</button>
                   <button type="button" class="btn btn-secondary btn-sm" id="btn-clear-in-inputs">ล้างช่องจำนวนที่กรอกค้างไว้</button>
                 </div>
               </div>
+
+              <!-- Stock-In Barcode Scanner Input Bar -->
+              <div style="display:flex; align-items:center; gap:12px; margin:0 24px 16px 24px; background:var(--ok-soft); padding:10px 14px; border-radius:var(--radius-sm); border:1px solid #b2f2bb;" class="no-print">
+                <strong style="font-size:14px; color:var(--ok); white-space:nowrap;">🟢 สแกนบาร์โค้ดรับของเข้า (+1 ด่วน):</strong>
+                <div style="flex:1;"></div>
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-camera-scan-in" style="background:var(--surface); border-color:var(--border);">📷 เปิดกล้องสแกน</button>
+              </div>
+
               <div class="filter-bar">
                 <input type="search" id="in-search" class="input" placeholder="ค้นหาด้วยรหัส หรือ ชื่อสินค้า...">
                 <select id="in-filter-category" class="select">
@@ -1306,9 +1367,17 @@
                   <p class="card-subtitle">เบิกตรงตามวันที่ที่ระบุด้านซ้าย ยอดเบิกรายวันด่วนจะหักตามค่า "การใช้ต่อวัน"</p>
                 </div>
                 <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-                  <button type="button" class="btn btn-primary btn-sm" id="btn-export-stockout-csv">📤 ส่งออกรายงานการเบิก</button>
+                  <button type="button" class="btn btn-primary btn-sm" id="btn-print-stockout-pdf">🖨️ พิมพ์รายงานการเบิก (PDF)</button>
                 </div>
               </div>
+
+              <!-- Stock-Out Barcode Scanner Input Bar -->
+              <div style="display:flex; align-items:center; gap:12px; margin:0 24px 16px 24px; background:var(--brand-soft); padding:10px 14px; border-radius:var(--radius-sm); border:1px solid #ffc9c9;" class="no-print">
+                <strong style="font-size:14px; color:var(--brand); white-space:nowrap;">🔴 สแกนบาร์โค้ดเบิกจ่าย (-1 ด่วน):</strong>
+                <div style="flex:1;"></div>
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-camera-scan-out" style="background:var(--surface); border-color:var(--border);">📷 เปิดกล้องสแกน</button>
+              </div>
+
               <div class="filter-bar">
                 <input type="search" id="out-search" class="input" placeholder="ค้นหาด้วยรหัส หรือ ชื่อสินค้า...">
                 <select id="out-filter-category" class="select">
@@ -1341,10 +1410,17 @@
               <p class="card-subtitle">ระบุจำนวนสินค้าที่ตรวจนับได้จริง ระบบจะปรับปรุงยอดสต็อกคงเหลือปัจจุบันเป็นยอดที่นับจริงพร้อมคำนวณส่วนต่าง</p>
             </div>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <button type="button" class="btn btn-primary btn-sm" id="btn-export-check-csv">📤 ส่งออกผลเช็คสต็อก</button>
+              <button type="button" class="btn btn-primary btn-sm" id="btn-print-check-pdf">🖨️ พิมพ์รายงานผลตรวจนับ (PDF)</button>
               <button type="button" class="btn btn-secondary btn-sm" id="btn-check-fill-current">ดึงสต็อกปัจจุบันเป็นค่าเริ่มต้น</button>
               <button type="button" class="btn btn-secondary btn-sm" id="btn-check-clear-all">ล้างจำนวนทั้งหมด</button>
             </div>
+          </div>
+
+          <!-- Stock-Check Barcode Scanner & Camera Input Bar -->
+          <div style="display:flex; align-items:center; gap:12px; margin:0 24px 16px 24px; background:var(--info-soft); padding:10px 14px; border-radius:var(--radius-sm); border:1px solid #a5d8ff;" class="no-print">
+            <strong style="font-size:14px; color:#1864ab; white-space:nowrap;">📋 สแกนเช็คสต็อกด่วน (+1):</strong>
+            <div style="flex:1;"></div>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-camera-scan-check" style="background:var(--surface); border-color:var(--border);">📷 เปิดกล้องสแกน</button>
           </div>
 
           <div class="filter-bar">
@@ -1424,6 +1500,10 @@
                 <div class="field">
                   <label for="prod-code">รหัสสินค้า *</label>
                   <input type="text" id="prod-code" class="input" placeholder="เช่น D01, MK01" required>
+                </div>
+                <div class="field">
+                  <label for="prod-barcode">รหัสบาร์โค้ด (Barcode)</label>
+                  <input type="text" id="prod-barcode" class="input" placeholder="ยิงบาร์โค้ด หรือพิมพ์ตัวเลข">
                 </div>
                 <div class="field">
                   <label for="prod-unit">หน่วยนับ *</label>
@@ -1866,6 +1946,9 @@
         <img id="detail-modal-img" src="" alt="รูปวัตถุดิบ" style="width:140px; height:140px; object-fit:contain; border:1px solid var(--border); border-radius:12px; padding:6px; background:#fff; margin-bottom:12px; box-shadow:var(--shadow);">
         <h3 id="detail-modal-name" style="margin:0 0 4px; font-size:20px; font-weight:700;">ชื่อวัตถุดิบ</h3>
         <span id="detail-modal-code" class="partner-type-badge makro" style="font-size:12px; padding:4px 10px;">รหัส</span>
+        <div style="margin-top:12px; background:#ffffff; padding:6px; border-radius:6px; display:inline-block; border:1px solid var(--border);">
+          <svg id="detail-modal-barcode" style="max-width:100%; display:block; margin:0 auto;"></svg>
+        </div>
       </div>
 
       <div style="display:flex; flex-direction:column; gap:12px; border-top:1px solid var(--border); padding-top:16px;">
@@ -1921,6 +2004,55 @@
       <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:16px;">
         <button type="button" class="btn btn-secondary" id="btn-export-modal-cancel">ปิดหน้าต่าง</button>
         <button type="button" class="btn btn-ok" id="btn-export-modal-copy">📋 คัดลอกรหัส CSV ไปวางใน Excel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Print Filter & Preview Modal -->
+  <div id="print-preview-modal" class="no-print" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:1600; align-items:center; justify-content:center; padding:16px;">
+    <div class="card" style="max-width:800px; width:100%; margin:0; max-height:95vh; overflow-y:auto; border-top: 5px solid var(--brand); text-align:left;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h3 class="card-title" id="print-modal-title" style="font-size:18px;">🖨️ ตั้งค่าตัวกรองและพรีวิวรายงานเพื่อพิมพ์ PDF</h3>
+        <button type="button" id="btn-print-modal-close" style="background:transparent; border:none; font-size:18px; cursor:pointer;">✕</button>
+      </div>
+
+      <div class="filter-bar" style="margin-bottom:16px; display:flex; gap:12px;">
+        <div class="field" style="flex:1; min-width:180px; margin-bottom:0;">
+          <label style="font-size:12px; font-weight:700;">📂 กรองตามประเภท (หมวดหมู่):</label>
+          <select id="print-filter-cat" class="select input-sm"></select>
+        </div>
+        <div class="field" style="flex:1; min-width:180px; margin-bottom:0;">
+          <label style="font-size:12px; font-weight:700;">🏪 กรองตามแหล่งซื้อ (พาร์ทเนอร์):</label>
+          <select id="print-filter-part" class="select input-sm"></select>
+        </div>
+      </div>
+
+      <div id="print-sheet-wrapper" style="background:#ffffff; color:#111111; padding:24px; border:1px solid var(--border); border-radius:var(--radius-sm); margin-bottom:16px; overflow-x:auto;">
+        <div id="print-sheet-content"></div>
+      </div>
+
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button type="button" class="btn btn-secondary" id="btn-print-modal-cancel">ยกเลิก</button>
+        <button type="button" class="btn btn-primary" id="btn-print-modal-submit">🖨️ ดำเนินการพิมพ์เป็น PDF (Print)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Camera Barcode Scanner Modal -->
+  <div id="camera-scanner-modal" class="no-print" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.8); z-index:2000; align-items:center; justify-content:center; padding:16px; backdrop-filter:blur(4px);">
+    <div class="card" style="max-width:480px; width:100%; margin:0; text-align:center; border-top: 5px solid var(--brand);">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h3 class="card-title" id="camera-scanner-title" style="font-size:18px;">📷 สแกนบาร์โค้ดผ่านกล้อง</h3>
+        <button type="button" id="btn-close-camera-scanner" style="background:transparent; border:none; font-size:22px; cursor:pointer; color:var(--muted); line-height:1;">✕</button>
+      </div>
+      <p class="card-subtitle" style="margin-bottom:16px;">ส่องบาร์โค้ดสินค้าให้อยู่ในกรอบเพื่อแสกนด่วน</p>
+      
+      <!-- Video Scanner Container -->
+      <div id="camera-scanner-view" style="width:100%; max-width:400px; height:300px; background:#111; border-radius:12px; margin:0 auto; overflow:hidden; position:relative; border:2px solid var(--border);"></div>
+      
+      <div style="margin-top:20px; display:flex; flex-direction:column; gap:8px;">
+        <div id="camera-scanner-status" style="font-size:13px; color:var(--muted); font-weight:600;">กำลังเปิดกล้อง...</div>
+        <button type="button" class="btn btn-secondary" id="btn-camera-scanner-close">ปิดหน้าต่างกล้อง</button>
       </div>
     </div>
   </div>
@@ -2829,6 +2961,11 @@
 
       dropdownMenu.querySelectorAll(".dropdown-item-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
+          if (btn.id === "btn-dropdown-print-pdf") {
+            openPrintPreviewModal("dash");
+            dropdownMenu.classList.remove("show");
+            return;
+          }
           const targetTab = btn.dataset.tab;
           switchTab(targetTab);
           dropdownMenu.classList.remove("show");
@@ -2849,15 +2986,8 @@
         renderAll();
       }
 
-      $("#btn-export-dash-csv").addEventListener("click", () => {
-        const header = "รหัส,ชื่อวัตถุดิบ,หมวดหมู่,พาร์ทเนอร์ผู้จำหน่าย,สต็อกคงเหลือ,หน่วยนับ,ระดับควรสั่ง,ยอดสั่ง PO,สถานะ";
-        const rows = state.products.map(item => {
-          const cat = getCategoryById(item.categoryId).name;
-          const part = getPartnerById(item.partnerId).name;
-          const needsOrder = Number(item.stock) <= Number(item.minStock) ? "ควรสั่งซื้อ" : "เพียงพอ";
-          return [item.code, item.name, cat, part, item.stock, item.unit, item.minStock, item.orderQty, needsOrder];
-        });
-        triggerCSVExport("รายงานสต็อกคงเหลือ.csv", header, rows);
+      $("#btn-print-dash-pdf").addEventListener("click", () => {
+        openPrintPreviewModal("dash");
       });
 
       $("#btn-go-po-from-dash").addEventListener("click", () => switchTab("orders"));
@@ -3339,22 +3469,12 @@
         }
       }
 
-      $("#btn-export-stockin-csv").addEventListener("click", () => {
-        const header = "วันเวลา,วันที่ตามบิล,ผู้ดำเนินการ,รหัสสินค้า,ชื่อวัตถุดิบ,จำนวนรับเข้า,หน่วยนับ,หมายเหตุ";
-        const stockInLogs = state.historyLogs.filter(log => log.type === "IN");
-        const rows = stockInLogs.map(log => [
-          log.timestamp, log.date, log.user, log.itemCode, log.itemName, log.qty, log.unit, log.note
-        ]);
-        triggerCSVExport("รายงานนำเข้าสต็อกจริง.csv", header, rows);
+      $("#btn-print-stockin-pdf").addEventListener("click", () => {
+        openPrintPreviewModal("in");
       });
 
-      $("#btn-export-stockout-csv").addEventListener("click", () => {
-        const header = "วันเวลา,วันที่ตามบิล,ผู้ดำเนินการ,ประเภท,รหัสสินค้า,ชื่อวัตถุดิบ,จำนวนเบิก,หน่วยนับ,หมายเหตุ";
-        const stockOutLogs = state.historyLogs.filter(log => log.type === "OUT" || log.type === "AUDIT");
-        const rows = stockOutLogs.map(log => [
-          log.timestamp, log.date, log.user, log.type === "AUDIT" ? "เช็คสต็อก" : "เบิกใช้", log.itemCode, log.itemName, log.qty, log.unit, log.note
-        ]);
-        triggerCSVExport("รายงานการเบิกจ่ายและส่วนต่าง.csv", header, rows);
+      $("#btn-print-stockout-pdf").addEventListener("click", () => {
+        openPrintPreviewModal("out");
       });
 
       $("#btn-pull-po-to-stock-in").addEventListener("click", () => {
@@ -3690,19 +3810,8 @@
         });
       }
 
-      $("#btn-export-check-csv").addEventListener("click", () => {
-        const header = "รหัส,ชื่อวัตถุดิบ,หมวดหมู่,สต็อกในระบบ,สต็อกนับได้จริง,ส่วนต่าง(เกิน/ขาด),หน่วยนับ";
-        const rows = state.products.map(item => {
-          const cat = getCategoryById(item.categoryId).name;
-          const actualVal = state.tempActualCounts[item.id] !== undefined ? parseFloat(state.tempActualCounts[item.id]) : "";
-          let diffStr = "-";
-          if (actualVal !== "") {
-            const diff = Number((actualVal - item.stock).toFixed(2));
-            diffStr = diff === 0 ? "ตรงกัน" : diff > 0 ? "+" + diff : String(diff);
-          }
-          return [item.code, item.name, cat, item.stock, actualVal, diffStr, item.unit];
-        });
-        triggerCSVExport("รายงานผลการเช็คสต็อกจริง.csv", header, rows);
+      $("#btn-print-check-pdf").addEventListener("click", () => {
+        openPrintPreviewModal("check");
       });
 
       // Stock Check Buttons
@@ -4281,6 +4390,7 @@
         $("#product-form-title").textContent = `แก้ไขสินค้า: ${prod.code}`;
         $("#prod-id").value = prod.id;
         $("#prod-code").value = prod.code;
+        $("#prod-barcode").value = prod.barcode || "";
         $("#prod-unit").value = prod.unit;
         $("#prod-name").value = prod.name;
         $("#prod-category").value = prod.categoryId;
@@ -4298,6 +4408,7 @@
       function resetProductForm() {
         $("#product-form").reset();
         $("#prod-id").value = "";
+        $("#prod-barcode").value = "";
         $("#product-form-title").textContent = "เพิ่มสินค้าใหม่";
         currentUploadedImageData = "";
         $("#prod-img-preview").src = NO_IMG_SVG;
@@ -4310,6 +4421,7 @@
         e.preventDefault();
         const existingId = $("#prod-id").value;
         const code = $("#prod-code").value.trim();
+        const barcode = $("#prod-barcode").value.trim() || code;
         const unit = $("#prod-unit").value.trim();
         const name = $("#prod-name").value.trim();
         const categoryId = $("#prod-category").value;
@@ -4324,6 +4436,7 @@
           const prod = state.products.find(p => p.id === existingId);
           if (prod) {
             prod.code = code;
+            prod.barcode = barcode;
             prod.unit = unit;
             prod.name = name;
             prod.categoryId = categoryId;
@@ -4340,6 +4453,7 @@
           state.products.unshift({
             id: "prod-" + Date.now(),
             code,
+            barcode,
             name,
             categoryId,
             partnerId,
@@ -4852,6 +4966,22 @@
         $("#detail-modal-order-qty").textContent = `${prod.orderQty} ${prod.unit}`;
         $("#detail-modal-note").textContent = prod.note || "-";
 
+        // Render Barcode SVG natively
+        try {
+          if (window.JsBarcode) {
+            JsBarcode("#detail-modal-barcode", prod.code, {
+              format: "CODE128",
+              width: 1.6,
+              height: 48,
+              displayValue: true,
+              fontSize: 12,
+              margin: 4
+            });
+          }
+        } catch (err) {
+          console.warn("JsBarcode failed to generate barcode", err);
+        }
+
         // Set Edit Button
         const editBtn = $("#btn-detail-modal-edit");
         editBtn.onclick = () => {
@@ -4916,6 +5046,310 @@
           });
         }
       };
+
+      // Barcode quick scanner input keypress listener
+      document.addEventListener("DOMContentLoaded", () => {
+        // 3. Product Page scan-to-edit listener
+        const scanProduct = $("#prod-barcode");
+        if (scanProduct) {
+          scanProduct.addEventListener("keypress", (e) => {
+            if (e.key === "Enter") {
+              const val = e.target.value.trim().toUpperCase();
+              if (!val) return;
+              const prod = state.products.find(p => p.barcode && p.barcode.toUpperCase() === val);
+              if (prod) {
+                e.preventDefault();
+                startEditProduct(prod.id);
+                showToast(`✏️ พบสินค้า: ดึงข้อมูล "${prod.name}" มาแก้ไขแล้ว`, "ok");
+              }
+            }
+          });
+        }
+
+        // 4. Camera Scan Triggers
+        const camDash = $("#btn-camera-scan-dash");
+        if (camDash) camDash.addEventListener("click", () => openCameraScanner("search"));
+
+        const camIn = $("#btn-camera-scan-in");
+        if (camIn) camIn.addEventListener("click", () => openCameraScanner("in"));
+
+        const camOut = $("#btn-camera-scan-out");
+        if (camOut) camOut.addEventListener("click", () => openCameraScanner("out"));
+
+        const camCheck = $("#btn-camera-scan-check");
+        if (camCheck) camCheck.addEventListener("click", () => openCameraScanner("check"));
+      });
+
+      // PDF Report Central Print/Preview System
+      let activePrintType = "dash";
+
+      function openPrintPreviewModal(type) {
+        activePrintType = type;
+        
+        const catSelect = $("#print-filter-cat");
+        catSelect.innerHTML = `<option value="ALL">ทุกประเภท (หมวดหมู่ทั้งหมด)</option>` +
+          state.categories.map(c => `<option value="${c.id}">${c.name}</option>`).join("");
+        
+        const partSelect = $("#print-filter-part");
+        partSelect.innerHTML = `<option value="ALL">ทุกแหล่งซื้อ (พาร์ทเนอร์ทั้งหมด)</option>` +
+          state.partners.map(p => `<option value="${p.id}">${p.name}</option>`).join("");
+
+        $("#print-preview-modal").style.display = "flex";
+        renderPrintPreviewSheet();
+      }
+
+      function renderPrintPreviewSheet() {
+        const catFilter = $("#print-filter-cat").value;
+        const partFilter = $("#print-filter-part").value;
+        const content = $("#print-sheet-content");
+        if (!content) return;
+
+        const dateStr = formatDateTh(new Date().toISOString().slice(0, 10));
+        let title = "";
+        let tableHeader = "";
+        let rowsHtml = "";
+
+        if (activePrintType === "dash") {
+          title = "รายงานสรุปวัตถุดิบและสต็อกคงเหลือปัจจุบัน";
+          tableHeader = `<tr><th>รหัส</th><th>ชื่อวัตถุดิบ</th><th>หมวดหมู่</th><th>แหล่งจัดซื้อ</th><th class="num">คงเหลือ</th><th>หน่วยนับ</th></tr>`;
+          
+          const filtered = state.products.filter(item => {
+            const matchCat = catFilter === "ALL" || item.categoryId === catFilter;
+            const matchPart = partFilter === "ALL" || item.partnerId === partFilter;
+            return matchCat && matchPart;
+          });
+
+          rowsHtml = sortProductsByCategoryAndCode(filtered).map(item => `
+            <tr>
+              <td><strong>${item.code}</strong></td>
+              <td>${item.name}</td>
+              <td>${getCategoryById(item.categoryId).name}</td>
+              <td>${getPartnerById(item.partnerId).name}</td>
+              <td class="num" style="font-weight:bold;">${item.stock}</td>
+              <td>${item.unit}</td>
+            </tr>
+          `).join("");
+        } else if (activePrintType === "in") {
+          title = "รายงานตรวจรับของเข้าคลัง (ตรวจรับจริง)";
+          tableHeader = `<tr><th>วันเวลา</th><th>วันที่ระบุในบิล</th><th>รหัส</th><th>วัตถุดิบ</th><th class="num">จำนวนนำเข้า</th><th>หน่วย</th><th>ผู้ดำเนินการ</th></tr>`;
+          
+          const logs = state.historyLogs.filter(log => {
+            if (log.type !== "IN") return false;
+            const item = state.products.find(p => p.id === log.itemId);
+            if (!item) return false;
+            const matchCat = catFilter === "ALL" || item.categoryId === catFilter;
+            const matchPart = partFilter === "ALL" || item.partnerId === partFilter;
+            return matchCat && matchPart;
+          });
+
+          rowsHtml = logs.map(log => `
+            <tr>
+              <td>${log.timestamp}</td>
+              <td>${formatDateTh(log.date)}</td>
+              <td><strong>${log.itemCode}</strong></td>
+              <td>${log.itemName}</td>
+              <td class="num" style="font-weight:bold;">${log.qty}</td>
+              <td>${log.unit}</td>
+              <td>${log.user}</td>
+            </tr>
+          `).join("");
+        } else if (activePrintType === "out") {
+          title = "รายงานสถิติการเบิกใช้วัตถุดิบและเบิกด่วนรายวัน";
+          tableHeader = `<tr><th>วันเวลา</th><th>วันที่เบิก</th><th>รหัส</th><th>วัตถุดิบ</th><th class="num">จำนวนเบิก</th><th>หน่วย</th><th>ผู้ดำเนินการ</th></tr>`;
+          
+          const logs = state.historyLogs.filter(log => {
+            if (log.type !== "OUT") return false;
+            const item = state.products.find(p => p.id === log.itemId);
+            if (!item) return false;
+            const matchCat = catFilter === "ALL" || item.categoryId === catFilter;
+            const matchPart = partFilter === "ALL" || item.partnerId === partFilter;
+            return matchCat && matchPart;
+          });
+
+          rowsHtml = logs.map(log => `
+            <tr>
+              <td>${log.timestamp}</td>
+              <td>${formatDateTh(log.date)}</td>
+              <td><strong>${log.itemCode}</strong></td>
+              <td>${log.itemName}</td>
+              <td class="num" style="font-weight:bold;">${log.qty}</td>
+              <td>${log.unit}</td>
+              <td>${log.user}</td>
+            </tr>
+          `).join("");
+        } else if (activePrintType === "check") {
+          title = "รายงานส่วนต่างผลเช็คสต็อกจริงหน้าร้าน";
+          tableHeader = `<tr><th>รหัส</th><th>ชื่อวัตถุดิบ</th><th class="num">สต็อกระบบ</th><th class="num">นับได้จริง</th><th class="num">ส่วนต่าง</th><th>หน่วย</th></tr>`;
+          
+          const filtered = state.products.filter(item => {
+            const matchCat = catFilter === "ALL" || item.categoryId === catFilter;
+            const matchPart = partFilter === "ALL" || item.partnerId === partFilter;
+            return matchCat && matchPart;
+          });
+
+          rowsHtml = sortProductsByCategoryAndCode(filtered).map(item => {
+            const actualVal = state.tempActualCounts[item.id] !== undefined ? parseFloat(state.tempActualCounts[item.id]) : "";
+            let diffStr = "-";
+            if (actualVal !== "") {
+              const diff = Number((actualVal - item.stock).toFixed(2));
+              diffStr = diff === 0 ? "ตรงกัน" : diff > 0 ? "+" + diff : String(diff);
+            }
+            return `
+              <tr>
+                <td><strong>${item.code}</strong></td>
+                <td>${item.name}</td>
+                <td class="num">${item.stock}</td>
+                <td class="num">${actualVal !== "" ? actualVal : "ไม่ได้นับ"}</td>
+                <td class="num" style="font-weight:bold;">${diffStr}</td>
+                <td>${item.unit}</td>
+              </tr>
+            `;
+          }).join("");
+        }
+
+        content.innerHTML = `
+          <div style="text-align:center; margin-bottom:24px;">
+            <h2 style="margin:0; font-size:18px; font-weight:700; color:#111111;">${title}</h2>
+            <p style="margin:4px 0 0; font-size:13px; color:#495057;">ร้านหม่าล่าทั่ง ${state.shopHeader} (${state.branchHeader}) • วันที่พิมพ์รายงาน: ${dateStr}</p>
+          </div>
+          <table class="data-table" style="width:100%; border:1.5px solid #111111; color:#000; font-family:sans-serif;">
+            <thead>
+              <tr style="background:#f1f3f5; border-bottom:1.5px solid #111111;">
+                ${tableHeader}
+              </tr>
+            </thead>
+            <tbody>
+              ${rowsHtml || `<tr><td colspan="10" style="text-align:center; padding:24px; color:#666;">ไม่พบรายการข้อมูลตามเงื่อนไขตัวกรอง</td></tr>`}
+            </tbody>
+          </table>
+        `;
+      }
+
+      // Event bindings for printing
+      $("#print-filter-cat").addEventListener("change", renderPrintPreviewSheet);
+      $("#print-filter-part").addEventListener("change", renderPrintPreviewSheet);
+      $("#btn-print-modal-close").onclick = () => $("#print-preview-modal").style.display = "none";
+      $("#btn-print-modal-cancel").onclick = () => $("#print-preview-modal").style.display = "none";
+      $("#btn-print-modal-submit").onclick = () => {
+        document.body.classList.add("printing-report");
+        window.print();
+        setTimeout(() => {
+          document.body.classList.remove("printing-report");
+        }, 800);
+      };
+
+      // Camera Barcode Scanner System
+      let html5QrcodeScanner = null;
+      let activeScannerTarget = "search"; // "search", "in", "out", "product", "check"
+
+      function openCameraScanner(targetAction) {
+        activeScannerTarget = targetAction;
+        const titles = {
+          search: "📷 ค้นหาวัตถุดิบลักษณะบาร์โค้ด",
+          in: "🟢 สแกนรับของเข้าสต็อกจริง (+1)",
+          out: "🔴 สแกนเบิกจ่ายสินค้าด่วน (-1)",
+          product: "✏️ สแกนเพื่อแก้ไขหรือเริ่มสร้างสินค้า",
+          check: "📋 สแกนเช็คสต็อกหน้าร้าน (+1)"
+        };
+        $("#camera-scanner-title").textContent = titles[targetAction] || "📷 สแกนบาร์โค้ด";
+        $("#camera-scanner-modal").style.display = "flex";
+        $("#camera-scanner-status").textContent = "กำลังขอสิทธิ์และเปิดกล้อง...";
+
+        setTimeout(() => {
+          try {
+            html5QrcodeScanner = new Html5Qrcode("camera-scanner-view");
+            const config = { fps: 15, qrbox: { width: 250, height: 120 } };
+            
+            html5QrcodeScanner.start(
+              { facingMode: "environment" },
+              config,
+              onCameraScanSuccess,
+              onCameraScanError
+            ).then(() => {
+              $("#camera-scanner-status").textContent = "🎥 ส่องบาร์โค้ดสินค้าในกรอบเพื่อแสกน...";
+              $("#camera-scanner-status").style.color = "var(--ok)";
+            }).catch(err => {
+              console.error("Camera start error:", err);
+              $("#camera-scanner-status").textContent = "❌ ไม่สามารถเปิดกล้องได้: " + err;
+              $("#camera-scanner-status").style.color = "var(--brand-accent)";
+            });
+          } catch (e) {
+            console.error("Html5Qrcode init error:", e);
+            $("#camera-scanner-status").textContent = "❌ เกิดข้อผิดพลาดในการโหลดระบบกล้อง";
+          }
+        }, 300);
+      }
+
+      function stopCameraScanner() {
+        if (html5QrcodeScanner) {
+          html5QrcodeScanner.stop().then(() => {
+            html5QrcodeScanner = null;
+            $("#camera-scanner-modal").style.display = "none";
+          }).catch(err => {
+            console.error("Stop camera error:", err);
+            $("#camera-scanner-modal").style.display = "none";
+          });
+        } else {
+          $("#camera-scanner-modal").style.display = "none";
+        }
+      }
+
+      function onCameraScanSuccess(decodedText) {
+        if (navigator.vibrate) navigator.vibrate(100);
+        const val = decodedText.trim().toUpperCase();
+        if (!val) return;
+
+        const prod = state.products.find(p => p.code.toUpperCase() === val || (p.barcode && p.barcode.toUpperCase() === val));
+
+        if (activeScannerTarget === "search") {
+          if (prod) {
+            stopCameraScanner();
+            openProductDetailModal(prod.id);
+            showToast(`🔍 พบบาร์โค้ดวัตถุดิบ: ${prod.name}`, "ok");
+          } else {
+            showToast(`❌ ไม่พบบาร์โค้ดวัตถุดิบที่ใช้รหัส: "${val}"`, "error");
+          }
+        } else if (activeScannerTarget === "in") {
+          if (prod) {
+            state.tempStockInAmounts[prod.id] = (state.tempStockInAmounts[prod.id] || 0) + 1;
+            renderStockInView();
+            showToast(`🟢 สแกนรับของเข้า: [${prod.code}] ${prod.name} +1`, "ok");
+          } else {
+            showToast(`❌ ไม่พบบาร์โค้ดสินค้าที่ใช้รหัส: "${val}"`, "error");
+          }
+        } else if (activeScannerTarget === "out") {
+          if (prod) {
+            if (prod.stock < 1) {
+              showToast(`❌ สต็อกไม่เพียงพอ! "${prod.name}" หมดสต็อกแล้ว`, "error");
+            } else {
+              prod.stock = Number((prod.stock - 1).toFixed(2));
+              const targetDate = $("#out-date").value || new Date().toISOString().slice(0, 10);
+              recordTransaction("OUT", prod, 1, targetDate, "สแกนบาร์โค้ดเบิกจ่ายด่วน");
+              renderStockOutView();
+              showToast(`🔴 สแกนเบิกออกด่วน: [${prod.code}] ${prod.name} -1`, "info");
+              renderAll();
+            }
+          } else {
+            showToast(`❌ ไม่พบบาร์โค้ดสินค้าที่ใช้รหัส: "${val}"`, "error");
+          }
+        } else if (activeScannerTarget === "check") {
+          if (prod) {
+            const currentCount = state.tempActualCounts[prod.id] !== undefined ? parseFloat(state.tempActualCounts[prod.id]) : prod.stock;
+            state.tempActualCounts[prod.id] = currentCount + 1;
+            renderStockCheckView();
+            showToast(`📋 เช็คสต็อกหน้าร้าน: [${prod.code}] ${prod.name} +1`, "ok");
+          } else {
+            showToast(`❌ ไม่พบบาร์โค้ดสินค้าที่ใช้รหัส: "${val}"`, "error");
+          }
+        }
+      }
+
+      function onCameraScanError(errorMessage) {
+        // Ignored to avoid spamming errors during scanning stream
+      }
+
+      $("#btn-close-camera-scanner").onclick = stopCameraScanner;
+      $("#btn-camera-scanner-close").onclick = stopCameraScanner;
 
       $("#btn-edit-tx-close").addEventListener("click", () => {
         $("#edit-transaction-modal").style.display = "none";
