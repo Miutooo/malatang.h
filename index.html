@@ -11,7 +11,6 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-
   <!-- JsBarcode Script Library for generating barcodes -->
   <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
   <!-- HTML5 QR Code Scanner Script Library for Camera Scanning -->
@@ -4118,10 +4117,20 @@
             printBtn.addEventListener("click", () => {
               state.poHistory.unshift({
                 id: "po-" + Date.now(),
+                partnerId: partner.id,
                 partnerName: partner.name,
                 date: formattedDateTh,
+                rawDate: rawDate,
                 itemCount: items.length,
-                sender: state.currentUser ? state.currentUser.username : "ระบบ"
+                sender: state.currentUser ? state.currentUser.username : "ระบบ",
+                items: items.map(item => ({
+                  id: item.id,
+                  code: item.code,
+                  name: item.name,
+                  qty: item.orderQty,
+                  unit: item.unit,
+                  note: item.note || ""
+                }))
               });
               saveStateToLocalStorage();
               renderOrderHistoryList();
@@ -4172,10 +4181,20 @@
                 showToast("คัดลอกข้อความสำเร็จ", "ok");
                 state.poHistory.unshift({
                   id: "po-" + Date.now(),
+                  partnerId: partner.id,
                   partnerName: partner.name,
                   date: formattedDateTh,
+                  rawDate: rawDate,
                   itemCount: items.length,
-                  sender: state.currentUser ? state.currentUser.username : "ระบบ"
+                  sender: state.currentUser ? state.currentUser.username : "ระบบ",
+                  items: items.map(item => ({
+                    id: item.id,
+                    code: item.code,
+                    name: item.name,
+                    qty: item.orderQty,
+                    unit: item.unit,
+                    note: item.note || ""
+                  }))
                 });
                 saveStateToLocalStorage();
                 renderOrderHistoryList();
@@ -4280,12 +4299,27 @@
       $("#btn-modal-send-line").addEventListener("click", () => {
         const partnerName = $("#modal-partner-name").value;
         const orderDate = $("#modal-order-date").value;
+        const partnerId = $("#order-partner-select").value;
+        const rawDate = $("#order-date").value;
+        const activePartnerProducts = state.products.filter(item => item.partnerId === partnerId);
+        const activeItems = activePartnerProducts.filter(item => (state.selectedOrderProductIds || []).includes(item.id));
+
         state.poHistory.unshift({
           id: "po-" + Date.now(),
+          partnerId: partnerId,
           partnerName: partnerName,
           date: orderDate,
-          itemCount: (state.selectedOrderProductIds || []).length,
-          sender: state.currentUser ? state.currentUser.username : "ระบบ"
+          rawDate: rawDate,
+          itemCount: activeItems.length,
+          sender: state.currentUser ? state.currentUser.username : "ระบบ",
+          items: activeItems.map(item => ({
+            id: item.id,
+            code: item.code,
+            name: item.name,
+            qty: item.orderQty,
+            unit: item.unit,
+            note: item.note || ""
+          }))
         });
         saveStateToLocalStorage();
         renderOrderHistoryList();
@@ -4311,14 +4345,45 @@
           return;
         }
         container.innerHTML = state.poHistory.map(h => `
-          <div style="display:flex; justify-content:space-between; align-items:center; border-bottom: 1px solid var(--border); padding: 8px 0;">
+          <div class="clickable-row js-restore-po" data-id="${escapeHtml(h.id)}" style="display:flex; justify-content:space-between; align-items:center; border-bottom: 1px solid var(--border); padding: 10px 12px; border-radius: 8px; margin-bottom: 6px;">
             <div>
               <strong>📦 ใบสั่งซื้อพาร์ทเนอร์: ${escapeHtml(h.partnerName)}</strong>
               <div class="helper-text">วันที่ระบุในคำสั่งซื้อ: ${escapeHtml(h.date)} • จำนวนวัตถุดิบ: ${h.itemCount} รายการ</div>
             </div>
-            <span class="partner-type-badge" style="background:var(--ok-soft); color:var(--ok);">ส่งแล้วโดย: ${escapeHtml(h.sender)}</span>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span class="partner-type-badge" style="background:var(--ok-soft); color:var(--ok);">ผู้ส่ง: ${escapeHtml(h.sender)}</span>
+              <button type="button" class="btn btn-primary btn-sm" style="padding:4px 8px; font-size:11px;">🔍 ดูรายการ</button>
+            </div>
           </div>
         `).join("");
+
+        container.querySelectorAll(".js-restore-po").forEach((el) => {
+          el.addEventListener("click", () => {
+            const poId = el.dataset.id;
+            const po = state.poHistory.find(h => h.id === poId);
+            if (po) {
+              $("#order-partner-select").value = po.partnerId || "p-makro";
+              if (po.rawDate) {
+                $("#order-date").value = po.rawDate;
+              }
+              
+              if (Array.isArray(po.items)) {
+                state.selectedOrderProductIds = po.items.map(item => item.id);
+                po.items.forEach(hItem => {
+                  const prod = state.products.find(p => p.id === hItem.id);
+                  if (prod) {
+                    prod.orderQty = hItem.qty;
+                    prod.note = hItem.note;
+                  }
+                });
+              }
+              
+              $("#po-history-section").style.display = "none";
+              renderOrderOutput();
+              showToast(`🔍 ดึงข้อมูลใบสั่งซื้อของ ${po.partnerName} (${po.date}) มาแสดงผลเรียบร้อยแล้ว`, "ok");
+            }
+          });
+        });
       }
 
       $("#btn-view-po-history").addEventListener("click", () => {
