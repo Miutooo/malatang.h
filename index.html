@@ -2466,7 +2466,18 @@
             })
             .catch((err) => {
               console.error("Firestore write error:", err);
-              if (showSuccessToast) showToast("เกิดข้อผิดพลาดในการบันทึกขึ้น Firestore: " + err.message, "error");
+              const errMsg = err.message || "";
+              if (errMsg.toLowerCase().includes("permission") || errMsg.toLowerCase().includes("denied") || errMsg.toLowerCase().includes("insufficient")) {
+                if (fbUnsubscribe) {
+                  try { fbUnsubscribe(); } catch (e) {}
+                  fbUnsubscribe = null;
+                }
+                fbConnected = false;
+                updateFirebaseStatusUI("error", err.message);
+                showToast("⚠️ ตรวจพบข้อขัดข้องในการเขียนคลาวด์ ระบบสลับมาโหมดออฟไลน์อัตโนมัติเพื่อเซฟข้อมูลลงเครื่องคุณ", "warn");
+              } else if (showSuccessToast) {
+                showToast("เกิดข้อผิดพลาดในการบันทึกขึ้น Firestore: " + err.message, "error");
+              }
             });
         }
       }
