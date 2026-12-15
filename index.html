@@ -2112,7 +2112,10 @@
 
       let currentUploadedImageData = "";
 
-       let firebaseConfigState = {
+      // =========================================================
+      // ตั้งค่าเริ่มต้นของ FIREBASE CONFIG (สามารถใส่ API Key ตรงนี้ หรือตั้งค่าผ่านหน้าเว็บได้เลย)
+      // =========================================================
+      let firebaseConfigState = {
         apiKey: "AIzaSyClgKr0aJfKczKhWju1Y93Grt1BRpPtSdU",
         authDomain: "hoyolo-mala-stock.firebaseapp.com",
         projectId: "hoyolo-mala-stock",
@@ -2463,23 +2466,20 @@
             })
             .catch((err) => {
               console.error("Firestore write error:", err);
-              const errMsg = err.message || "";
-              if (errMsg.toLowerCase().includes("permission") || errMsg.toLowerCase().includes("denied") || errMsg.toLowerCase().includes("insufficient")) {
-                if (fbUnsubscribe) {
-                  try { fbUnsubscribe(); } catch (e) {}
-                  fbUnsubscribe = null;
-                }
-                fbConnected = false;
-                updateFirebaseStatusUI("error", err.message);
-                
-                // CRITICAL: Reload the successful local state from LocalStorage to bypass Firestore rollbacks!
-                loadStateFromLocalStorage();
-                renderAll(true); // skip pushing to cloud
-                
-                showToast("⚠️ ระบบสลับมาโหมดออฟไลน์เพื่อความปลอดภัย ยอดสต็อกและประวัติทั้งหมดได้รับการบันทึกในเครื่องเรียบร้อยแล้ว", "warn");
-              } else if (showSuccessToast) {
-                showToast("เกิดข้อผิดพลาดในการบันทึกขึ้น Firestore: " + err.message, "error");
+              
+              // CRITICAL: Fallback to offline mode for ANY write error to prevent local state rollback!
+              if (fbUnsubscribe) {
+                try { fbUnsubscribe(); } catch (e) {}
+                fbUnsubscribe = null;
               }
+              fbConnected = false;
+              updateFirebaseStatusUI("error", err.message);
+              
+              // Restore successful local edits from local storage
+              loadStateFromLocalStorage();
+              renderAll(true); // skip pushing to cloud
+              
+              showToast("⚠️ ตรวจพบข้อขัดข้องในการเขียนคลาวด์ ระบบสลับมาโหมดออฟไลน์อัตโนมัติเพื่อป้องกันข้อมูลตีกลับ", "warn");
             });
         }
       }
