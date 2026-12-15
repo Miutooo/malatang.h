@@ -1615,6 +1615,9 @@
                 <p class="card-subtitle">คลิกแก้ไขเพื่อเปลี่ยนรูปภาพ รหัส หรือจำนวนสั่งซื้อใน PO</p>
               </div>
             </div>
+            <div class="filter-bar" style="margin-bottom: 16px;">
+              <input type="search" id="product-manage-search" class="input" placeholder="🔍 ค้นหาด้วยรหัส หรือ ชื่อวัตถุดิบเพื่อย่นเวลา...">
+            </div>
             <div id="products-manage-list"></div>
           </div>
         </div>
@@ -4549,7 +4552,18 @@
           container.innerHTML = `<div class="empty-state"><p>ยังไม่มีรายการสินค้าในระบบ</p></div>`;
           return;
         }
-        const rows = state.products.map(item => {
+        const searchInput = $("#product-manage-search");
+        const query = (searchInput ? searchInput.value.trim().toLowerCase() : "");
+        const filtered = state.products.filter(item => {
+          return !query || item.code.toLowerCase().includes(query) || item.name.toLowerCase().includes(query);
+        });
+
+        if (filtered.length === 0) {
+          container.innerHTML = `<div class="empty-state" style="padding: 24px;"><p>ไม่พบรายการสินค้าตรงกับคำค้นหาของคุณ</p></div>`;
+          return;
+        }
+
+        const rows = filtered.map(item => {
           const partner = getPartnerById(item.partnerId);
           const thumb = item.image
             ? `<img src="${item.image}" alt="${escapeHtml(item.name)}" class="item-thumb">`
@@ -5558,6 +5572,7 @@
       $("#check-search").addEventListener("input", renderStockCheckView);
       $("#check-filter-category").addEventListener("change", renderStockCheckView);
       $("#check-filter-partner").addEventListener("change", renderStockCheckView);
+      $("#product-manage-search").addEventListener("input", renderProductsManageList);
 
       function renderAll(skipCloudSync = false) {
         renderSelectOptions();
