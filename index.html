@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <!-- Firebase App, Database & Firestore Compat CDN SDKs -->
-   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <!-- JsBarcode Script Library for generating barcodes -->
@@ -2545,6 +2545,9 @@
             fbFirestoreDocRef = db.collection("malatang_stores").doc(cleanPath);
             fbUnsubscribe = fbFirestoreDocRef.onSnapshot((doc) => {
               updateFirebaseStatusUI("connected");
+              if (doc.metadata && doc.metadata.hasPendingWrites) {
+                return; // Skip applying remote updates if we have pending local writes to prevent race conditions!
+              }
               if (doc.exists) {
                 applyCloudPayload(doc.data());
               } else {
