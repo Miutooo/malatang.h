@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <!-- Firebase App, Database & Firestore Compat CDN SDKs -->
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+ <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <!-- JsBarcode Script Library for generating barcodes -->
@@ -2474,7 +2474,12 @@
                 }
                 fbConnected = false;
                 updateFirebaseStatusUI("error", err.message);
-                showToast("⚠️ ตรวจพบข้อขัดข้องในการเขียนคลาวด์ ระบบสลับมาโหมดออฟไลน์อัตโนมัติเพื่อเซฟข้อมูลลงเครื่องคุณ", "warn");
+                
+                // CRITICAL: Reload the successful local state from LocalStorage to bypass Firestore rollbacks!
+                loadStateFromLocalStorage();
+                renderAll(true); // skip pushing to cloud
+                
+                showToast("⚠️ ระบบสลับมาโหมดออฟไลน์เพื่อความปลอดภัย ยอดสต็อกและประวัติทั้งหมดได้รับการบันทึกในเครื่องเรียบร้อยแล้ว", "warn");
               } else if (showSuccessToast) {
                 showToast("เกิดข้อผิดพลาดในการบันทึกขึ้น Firestore: " + err.message, "error");
               }
@@ -5639,6 +5644,9 @@
 
       // Initialize App State & Firebase
       loadStateFromLocalStorage();
+      if (!state.products || state.products.length === 0) {
+        state.products = getExampleProducts();
+      }
       loadFirebaseConfigFromStorage();
       populateFirebaseFormFields();
       initFirebaseConnection(true);
