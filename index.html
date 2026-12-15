@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <!-- Firebase App, Database & Firestore Compat CDN SDKs -->
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <!-- JsBarcode Script Library for generating barcodes -->
@@ -1162,6 +1162,15 @@
     <main class="container">
       <!-- TAB 1: STOCK DASHBOARD -->
       <section id="view-dashboard" class="view-panel active">
+        <!-- Firebase Error Alert Banner -->
+        <div id="fb-error-alert-banner" class="no-print" style="display:none; background:var(--brand-soft); border:1px solid #ffc9c9; border-left:5px solid var(--brand-accent); padding:14px; border-radius:var(--radius-sm); margin-bottom:16px; text-align:left;">
+          <h4 style="margin:0 0 4px; font-size:14.5px; color:var(--brand-accent); font-weight:700;">⚠️ ตรวจพบข้อขัดข้องในการซิงค์ข้อมูลคลาวด์ Firebase (สิทธิ์ถูกปฏิเสธ / Permission Denied)</h4>
+          <p style="margin:0; font-size:13px; color:var(--muted); line-height:1.5;">
+            เนื่องจากกฎความปลอดภัย (Security Rules) ของฐานข้อมูลบน Firebase Console ของคุณถูกบล็อกอยู่ ทำให้เซิร์ฟเวอร์คลาวด์ปฏิเสธการเซฟข้อมูล ยอดสต็อกที่แก้ไขหรือเบิกจ่ายจึงทำการดึงกลับมาที่ค่าเดิมเพื่อความปลอดภัย<br>
+            <strong>👉 วิธีแก้ไข:</strong> ไปที่หน้าเว็บ Firebase Console ➔ เข้าเมนู Firestore Database ➔ แถบ Rules (กฎ) ➔ เปลี่ยนเงื่อนไขจาก <code>false</code> เป็น <code>true</code> (<code>allow read, write: if true;</code>) แล้วกดปุ่ม Publish (เผยแพร่) จากนั้นรีเฟรชหน้านี้เพื่อซิงค์ข้อมูลตามปกติค่ะ
+          </p>
+        </div>
+
         <div class="kpi-grid">
           <div class="kpi-card">
             <span class="kpi-val" id="kpi-total-items">0</span>
@@ -2323,6 +2332,15 @@
             headerBtn.title = getFirebaseErrorMessageThai(detailText);
           } else {
             headerBtn.title = "สถานะเชื่อมต่อ Firebase";
+          }
+        }
+
+        const errorBanner = $("#fb-error-alert-banner");
+        if (errorBanner) {
+          if (status === "error" && detailText && (detailText.toLowerCase().includes("permission") || detailText.toLowerCase().includes("insufficient") || detailText.toLowerCase().includes("denied"))) {
+            errorBanner.style.display = "block";
+          } else {
+            errorBanner.style.display = "none";
           }
         }
 
