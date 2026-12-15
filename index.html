@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <!-- Firebase App, Database & Firestore Compat CDN SDKs -->
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <!-- JsBarcode Script Library for generating barcodes -->
@@ -3440,12 +3440,14 @@
         renderAll();
       });
 
-      function pullPurchaseOrderToStockIn(partnerId = "ALL", onlyReorder = true) {
+      function pullPurchaseOrderToStockIn(partnerId = "ALL", onlyReorder = true, specificIds = null) {
         let matchedCount = 0;
         state.products.forEach((item) => {
           const matchPartner = partnerId === "ALL" || item.partnerId === partnerId;
           const matchReorder = !onlyReorder || (Number(item.stock) <= Number(item.minStock));
-          if (matchPartner && matchReorder && Number(item.orderQty) > 0) {
+          const matchSpecific = !specificIds || specificIds.includes(item.id);
+          
+          if (matchPartner && matchReorder && matchSpecific && Number(item.orderQty) > 0) {
             state.tempStockInAmounts[item.id] = Number(item.orderQty);
             matchedCount++;
           }
@@ -4209,7 +4211,7 @@
             $("#po-pull-partner-select").value = partnerId;
             $("#po-pull-only-reorder").checked = onlyThreshold;
             switchTab("stock-in");
-            pullPurchaseOrderToStockIn(partnerId, onlyThreshold);
+            pullPurchaseOrderToStockIn(partnerId, onlyThreshold, state.selectedOrderProductIds);
           });
         }
 
