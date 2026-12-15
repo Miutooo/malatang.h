@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <!-- Firebase App, Database & Firestore Compat CDN SDKs -->
-   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <!-- JsBarcode Script Library for generating barcodes -->
@@ -2573,8 +2573,18 @@
               }
             }, (err) => {
               console.error("Firebase Firestore Error:", err);
-              updateFirebaseStatusUI("error", `เชื่อมต่อ Firestore ไม่สำเร็จ: ${escapeHtml(err.message)}`);
-              if (!silent) showToast("Firebase Firestore Error: " + err.message, "error");
+              const errMsg = err.message || "";
+              if (errMsg.toLowerCase().includes("permission") || errMsg.toLowerCase().includes("denied") || errMsg.toLowerCase().includes("insufficient")) {
+                if (fbUnsubscribe) {
+                  try { fbUnsubscribe(); } catch (e) {}
+                  fbUnsubscribe = null;
+                }
+                fbConnected = false;
+                updateFirebaseStatusUI("error", err.message);
+                showToast("⚠️ ระบบสลับมาทำงานแบบออฟไลน์ในเครื่องให้คุณอัตโนมัติ เพื่อป้องกันยอดสต็อกตีกลับ", "warn");
+              } else {
+                updateFirebaseStatusUI("error", `เชื่อมต่อ Firestore ไม่สำเร็จ: ${escapeHtml(err.message)}`);
+              }
             });
           }
 
