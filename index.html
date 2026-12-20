@@ -2745,6 +2745,8 @@
           localStorage.setItem("malatang_branch_header", state.branchHeader);
           localStorage.setItem("malatang_shop_logo", state.shopLogo);
           localStorage.setItem("malatang_po_history", JSON.stringify(state.poHistory));
+          localStorage.setItem("malatang_temp_stock_in_amounts", JSON.stringify(state.tempStockInAmounts || {}));
+          localStorage.setItem("malatang_temp_actual_counts", JSON.stringify(state.tempActualCounts || {}));
 
           if (state.currentUser) {
             localStorage.setItem("malatang_current_user_name", state.currentUser.username);
@@ -2799,6 +2801,21 @@
           if (savedShopHeader) state.shopHeader = savedShopHeader;
           if (savedBranchHeader) state.branchHeader = savedBranchHeader;
           if (savedLogo) state.shopLogo = savedLogo;
+
+          const savedTempIn = localStorage.getItem("malatang_temp_stock_in_amounts");
+          const savedTempCheck = localStorage.getItem("malatang_temp_actual_counts");
+          if (savedTempIn) {
+            try {
+              const parsed = JSON.parse(savedTempIn);
+              if (parsed && typeof parsed === "object") state.tempStockInAmounts = parsed;
+            } catch (e) {}
+          }
+          if (savedTempCheck) {
+            try {
+              const parsed = JSON.parse(savedTempCheck);
+              if (parsed && typeof parsed === "object") state.tempActualCounts = parsed;
+            } catch (e) {}
+          }
         } catch (e) {
           console.error("Failed to load state from localStorage", e);
         }
