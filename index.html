@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <!-- Firebase App, Database & Firestore Compat CDN SDKs -->
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <!-- JsBarcode Script Library for generating barcodes -->
@@ -1277,8 +1277,10 @@
                 <input type="date" id="in-date" class="input" required>
               </div>
               <div class="field">
-                <label for="in-item-select">เลือกสินค้า *</label>
-                <select id="in-item-select" class="select" required></select>
+                <label for="in-item-select-input">เลือกสินค้า (พิมพ์ชื่อ/รหัส หรือคลิกเลือก) *</label>
+                <input type="text" id="in-item-select-input" class="input" list="in-item-search-list" placeholder="🔍 ค้นหารหัสสินค้า หรือชื่อวัตถุดิบ..." required>
+                <datalist id="in-item-search-list"></datalist>
+                <input type="hidden" id="in-item-select">
               </div>
               <div class="field">
                 <label for="in-qty">จำนวนที่ตรวจรับจริง *</label>
@@ -1326,9 +1328,17 @@
 
             <!-- History Logs of Stock In -->
             <div class="card">
-              <div class="card-header">
-                <h3 class="card-title" style="font-size:16px;">ประวัติบันทึกนำเข้าสินค้าจริง (แก้ไข / ลบได้)</h3>
-                <span class="helper-text">* การลบหรือแก้ไขจะไปปรับเพิ่ม/ลด ยอดสต็อกคงเหลือในระบบอัตโนมัติ</span>
+              <div class="card-header" style="display:flex; flex-direction:column; align-items:stretch; gap:8px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                  <h3 class="card-title" style="font-size:16px;">ประวัติบันทึกนำเข้าสินค้าจริง (แก้ไข / ลบได้)</h3>
+                  <span class="helper-text">* การลบหรือแก้ไขจะไปปรับเพิ่ม/ลด ยอดสต็อกคงเหลือในระบบอัตโนมัติ</span>
+                </div>
+                <!-- Mini Filter Bar -->
+                <div style="display:flex; gap:8px; flex-wrap:wrap;" class="no-print">
+                  <input type="search" id="log-in-search" class="input input-sm" placeholder="🔍 พิมพ์ชื่อ/รหัสสินค้าเพื่อค้นหาประวัติ..." style="flex:1; min-width:160px;">
+                  <input type="date" id="log-in-date-filter" class="input input-sm" style="width:140px;" title="เลือกวันที่ที่ต้องการดู">
+                  <button type="button" class="btn btn-secondary btn-sm" id="btn-log-in-clear" style="padding:4px 8px; font-size:11.5px;">ล้างตัวกรอง</button>
+                </div>
               </div>
               <div class="log-list" id="stock-in-log-list"></div>
             </div>
@@ -1352,8 +1362,10 @@
                 <input type="date" id="out-date" class="input" required>
               </div>
               <div class="field">
-                <label for="out-item-select">เลือกสินค้า *</label>
-                <select id="out-item-select" class="select" required></select>
+                <label for="out-item-select-input">เลือกสินค้า (พิมพ์ชื่อ/รหัส หรือคลิกเลือก) *</label>
+                <input type="text" id="out-item-select-input" class="input" list="out-item-search-list" placeholder="🔍 ค้นหารหัสสินค้า หรือชื่อวัตถุดิบ..." required>
+                <datalist id="out-item-search-list"></datalist>
+                <input type="hidden" id="out-item-select">
               </div>
               <div class="field">
                 <label for="out-qty">จำนวนที่เบิกใช้ *</label>
@@ -1399,9 +1411,17 @@
             </div>
 
             <div class="card">
-              <div class="card-header">
-                <h3 class="card-title" style="font-size:16px;">ประวัติการเบิกใช้สินค้า (แก้ไข / ลบได้)</h3>
-                <span class="helper-text">* เมื่อลบหรือแก้ไข ยอดในระบบจะทำการคืน/หักสินค้าให้อัตโนมัติ</span>
+              <div class="card-header" style="display:flex; flex-direction:column; align-items:stretch; gap:8px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                  <h3 class="card-title" style="font-size:16px;">ประวัติการเบิกใช้สินค้า (แก้ไข / ลบได้)</h3>
+                  <span class="helper-text">* เมื่อลบหรือแก้ไข ยอดในระบบจะทำการคืน/หักสินค้าให้อัตโนมัติ</span>
+                </div>
+                <!-- Mini Filter Bar -->
+                <div style="display:flex; gap:8px; flex-wrap:wrap;" class="no-print">
+                  <input type="search" id="log-out-search" class="input input-sm" placeholder="🔍 พิมพ์ชื่อ/รหัสสินค้าเพื่อค้นหาประวัติ..." style="flex:1; min-width:160px;">
+                  <input type="date" id="log-out-date-filter" class="input input-sm" style="width:140px;" title="เลือกวันที่ที่ต้องการดู">
+                  <button type="button" class="btn btn-secondary btn-sm" id="btn-log-out-clear" style="padding:4px 8px; font-size:11.5px;">ล้างตัวกรอง</button>
+                </div>
               </div>
               <div class="log-list" id="stock-out-log-list"></div>
             </div>
@@ -1484,7 +1504,10 @@
 
           <!-- PO history container -->
           <div id="po-history-section" style="display:none; margin-bottom: 24px;" class="card no-print">
-            <h3 class="card-title">📜 ประวัติคำสั่งซื้อทั้งหมดที่จัดส่งพาร์ทเนอร์</h3>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+              <h3 class="card-title">📜 ประวัติคำสั่งซื้อทั้งหมดที่จัดส่งพาร์ทเนอร์</h3>
+              <button type="button" class="btn btn-primary btn-sm" id="btn-print-po-history-pdf">🖨️ พิมพ์รายงานประวัติคำสั่งซื้อ (PDF)</button>
+            </div>
             <div id="po-history-list" style="margin-top: 12px;"></div>
           </div>
 
@@ -1817,6 +1840,27 @@
             </div>
             <button type="button" class="btn btn-danger btn-sm" id="btn-clear-all-logs">ล้างประวัติบันทึกทั้งหมด</button>
           </div>
+          
+          <div class="filter-bar no-print" style="margin-bottom: 16px; display:flex; flex-wrap:wrap; gap:12px;">
+            <div class="field" style="flex:1; min-width:140px; margin-bottom:0;">
+              <label style="font-size:12px; font-weight:700;">👤 ผู้ดำเนินการ:</label>
+              <select id="audit-filter-user" class="select input-sm">
+                <option value="ALL">ทุกคน (ผู้ดำเนินการทั้งหมด)</option>
+              </select>
+            </div>
+            <div class="field" style="flex:1; min-width:140px; margin-bottom:0;">
+              <label style="font-size:12px; font-weight:700;">📅 วันที่บันทึกในบิล:</label>
+              <input type="date" id="audit-filter-date" class="input input-sm">
+            </div>
+            <div class="field" style="flex:2; min-width:180px; margin-bottom:0;">
+              <label style="font-size:12px; font-weight:700;">🔍 ค้นหาวัตถุดิบ/สินค้า:</label>
+              <input type="search" id="audit-filter-search" class="input input-sm" placeholder="ค้นหาด้วยรหัสสินค้า, ชื่อวัตถุดิบ, หรือหมายเหตุ...">
+            </div>
+            <div class="field" style="margin-bottom:0; align-self: flex-end;">
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-audit-filter-clear" style="padding: 8px 12px; font-size:12.5px; font-weight:700;">ล้างตัวกรอง</button>
+            </div>
+          </div>
+
           <div class="table-wrap">
             <table class="data-table">
               <thead>
@@ -2027,14 +2071,22 @@
         <button type="button" id="btn-print-modal-close" style="background:transparent; border:none; font-size:18px; cursor:pointer;">✕</button>
       </div>
 
-      <div class="filter-bar" style="margin-bottom:16px; display:flex; gap:12px;">
-        <div class="field" style="flex:1; min-width:180px; margin-bottom:0;">
-          <label style="font-size:12px; font-weight:700;">📂 กรองตามประเภท (หมวดหมู่):</label>
+      <div class="filter-bar" style="margin-bottom:16px; display:flex; flex-wrap:wrap; gap:12px;">
+        <div class="field" style="flex:1; min-width:140px; margin-bottom:0;">
+          <label style="font-size:12px; font-weight:700;">📂 หมวดหมู่:</label>
           <select id="print-filter-cat" class="select input-sm"></select>
         </div>
-        <div class="field" style="flex:1; min-width:180px; margin-bottom:0;">
-          <label style="font-size:12px; font-weight:700;">🏪 กรองตามแหล่งซื้อ (พาร์ทเนอร์):</label>
+        <div class="field" style="flex:1; min-width:140px; margin-bottom:0;">
+          <label style="font-size:12px; font-weight:700;">🏪 พาร์ทเนอร์:</label>
           <select id="print-filter-part" class="select input-sm"></select>
+        </div>
+        <div class="field" style="flex:1; min-width:140px; margin-bottom:0;">
+          <label style="font-size:12px; font-weight:700;">📅 วันที่เริ่มต้น:</label>
+          <input type="date" id="print-filter-start-date" class="input input-sm">
+        </div>
+        <div class="field" style="flex:1; min-width:140px; margin-bottom:0;">
+          <label style="font-size:12px; font-weight:700;">📅 วันที่สิ้นสุด:</label>
+          <input type="date" id="print-filter-end-date" class="input input-sm">
         </div>
       </div>
 
@@ -3210,13 +3262,19 @@
         ).join("");
         if (state.categories.some((c) => c.id === prevProdCat)) prodCatSelect.value = prevProdCat;
 
-        const inItemSelect = $("#in-item-select");
-        inItemSelect.innerHTML = `<option value="" disabled selected>-- เลือกสินค้า --</option>` +
-          state.products.map(item => `<option value="${escapeHtml(item.id)}">[${escapeHtml(item.code)}] ${escapeHtml(item.name)} (คงเหลือ: ${item.stock} ${escapeHtml(item.unit)})</option>`).join("");
+        const inItemSearchList = $("#in-item-search-list");
+        if (inItemSearchList) {
+          inItemSearchList.innerHTML = state.products.map(item => `
+            <option value="[${escapeHtml(item.code)}] ${escapeHtml(item.name)}"></option>
+          `).join("");
+        }
 
-        const outItemSelect = $("#out-item-select");
-        outItemSelect.innerHTML = `<option value="" disabled selected>-- เลือกสินค้า --</option>` +
-          state.products.map(item => `<option value="${escapeHtml(item.id)}">[${escapeHtml(item.code)}] ${escapeHtml(item.name)} (คงเหลือ: ${item.stock} ${escapeHtml(item.unit)})</option>`).join("");
+        const outItemSearchList = $("#out-item-search-list");
+        if (outItemSearchList) {
+          outItemSearchList.innerHTML = state.products.map(item => `
+            <option value="[${escapeHtml(item.code)}] ${escapeHtml(item.name)}"></option>
+          `).join("");
+        }
       }
 
       function renderDashboard() {
@@ -3496,6 +3554,8 @@
         }
         prod.stock = Number((prod.stock + qty).toFixed(2));
         recordTransaction("IN", prod, qty, targetDate, note);
+        $("#in-item-select-input").value = "";
+        $("#in-item-select").value = "";
         $("#in-qty").value = "";
         $("#in-note").value = "";
         showToast(`✅ รับเข้า "${prod.name}" +${qty} ${prod.unit} เรียบร้อยแล้ว`, "ok");
@@ -3521,6 +3581,8 @@
         }
         prod.stock = Number((prod.stock - qty).toFixed(2));
         recordTransaction("OUT", prod, qty, targetDate, note);
+        $("#out-item-select-input").value = "";
+        $("#out-item-select").value = "";
         $("#out-qty").value = "";
         $("#out-note").value = "";
         showToast(`📤 เบิกใช้ "${prod.name}" -${qty} ${prod.unit} เรียบร้อยแล้ว`, "info");
@@ -3795,7 +3857,9 @@
           return;
         }
 
-        const rows = filtered.map((item) => {
+        const sortedFiltered = sortProductsByCode(filtered);
+
+        const rows = sortedFiltered.map((item) => {
           const thumb = item.image
             ? `<img src="${item.image}" alt="${escapeHtml(item.name)}" class="item-thumb">`
             : `<div class="item-thumb-placeholder">ไม่มีรูป</div>`;
@@ -4647,7 +4711,9 @@
           return;
         }
 
-        const rows = filtered.map(item => {
+        const sortedFiltered = sortProductsByCode(filtered);
+
+        const rows = sortedFiltered.map(item => {
           const partner = getPartnerById(item.partnerId);
           const thumb = item.image
             ? `<img src="${item.image}" alt="${escapeHtml(item.name)}" class="item-thumb">`
@@ -5028,10 +5094,21 @@
       // HISTORY & AUDIT LOGS
       // =========================================================
       function renderHistoryInLogs() {
-        const stockInLogs = state.historyLogs.filter(log => log.type === "IN");
+        const searchQuery = ($("#log-in-search")?.value || "").trim().toLowerCase();
+        const dateFilter = $("#log-in-date-filter")?.value || "";
+
+        const stockInLogs = state.historyLogs.filter(log => {
+          if (log.type !== "IN") return false;
+          const matchSearch = !searchQuery || 
+            log.itemCode.toLowerCase().includes(searchQuery) || 
+            log.itemName.toLowerCase().includes(searchQuery);
+          const matchDate = !dateFilter || log.date === dateFilter;
+          return matchSearch && matchDate;
+        });
+
         const container = $("#stock-in-log-list");
         if (stockInLogs.length === 0) {
-          container.innerHTML = `<div class="empty-state" style="padding:20px 10px;"><p>ยังไม่มีประวัติการนำเข้าสินค้า</p></div>`;
+          container.innerHTML = `<div class="empty-state" style="padding:20px 10px;"><p>ไม่พบประวัติการนำเข้าตามตัวกรอง</p></div>`;
           return;
         }
         container.innerHTML = stockInLogs.map(log => `
@@ -5054,10 +5131,21 @@
       }
 
       function renderHistoryOutLogs() {
-        const stockOutLogs = state.historyLogs.filter(log => log.type === "OUT" || log.type === "AUDIT");
+        const searchQuery = ($("#log-out-search")?.value || "").trim().toLowerCase();
+        const dateFilter = $("#log-out-date-filter")?.value || "";
+
+        const stockOutLogs = state.historyLogs.filter(log => {
+          if (log.type !== "OUT" && log.type !== "AUDIT") return false;
+          const matchSearch = !searchQuery || 
+            log.itemCode.toLowerCase().includes(searchQuery) || 
+            log.itemName.toLowerCase().includes(searchQuery);
+          const matchDate = !dateFilter || log.date === dateFilter;
+          return matchSearch && matchDate;
+        });
+
         const container = $("#stock-out-log-list");
         if (stockOutLogs.length === 0) {
-          container.innerHTML = `<div class="empty-state" style="padding:20px 10px;"><p>ยังไม่มีประวัติการเบิกใช้</p></div>`;
+          container.innerHTML = `<div class="empty-state" style="padding:20px 10px;"><p>ไม่พบประวัติการเบิกใช้ตามตัวกรอง</p></div>`;
           return;
         }
         container.innerHTML = stockOutLogs.map(log => {
@@ -5247,6 +5335,70 @@
 
         const camCheck = $("#btn-camera-scan-check");
         if (camCheck) camCheck.addEventListener("click", () => openCameraScanner("check"));
+
+        // Searchable Inputs for forms
+        const inInput = $("#in-item-select-input");
+        if (inInput) {
+          inInput.addEventListener("input", (e) => {
+            const val = e.target.value.trim();
+            const matched = state.products.find(p => `[${p.code}] ${p.name}` === val);
+            $("#in-item-select").value = matched ? matched.id : "";
+          });
+        }
+
+        const outInput = $("#out-item-select-input");
+        if (outInput) {
+          outInput.addEventListener("input", (e) => {
+            const val = e.target.value.trim();
+            const matched = state.products.find(p => `[${p.code}] ${p.name}` === val);
+            $("#out-item-select").value = matched ? matched.id : "";
+          });
+        }
+
+        // Log search and date filter listeners
+        const logInSearch = $("#log-in-search");
+        if (logInSearch) {
+          logInSearch.addEventListener("input", renderHistoryInLogs);
+          $("#log-in-date-filter").addEventListener("change", renderHistoryInLogs);
+          $("#btn-log-in-clear").addEventListener("click", () => {
+            $("#log-in-search").value = "";
+            $("#log-in-date-filter").value = "";
+            renderHistoryInLogs();
+          });
+        }
+
+        const logOutSearch = $("#log-out-search");
+        if (logOutSearch) {
+          logOutSearch.addEventListener("input", renderHistoryOutLogs);
+          $("#log-out-date-filter").addEventListener("change", renderHistoryOutLogs);
+          $("#btn-log-out-clear").addEventListener("click", () => {
+            $("#log-out-search").value = "";
+            $("#log-out-date-filter").value = "";
+            renderHistoryOutLogs();
+          });
+        }
+
+        // PO History Print Report Button
+        const printPoHistoryBtn = $("#btn-print-po-history-pdf");
+        if (printPoHistoryBtn) {
+          printPoHistoryBtn.addEventListener("click", () => {
+            openPrintPreviewModal("po");
+          });
+        }
+
+        // Audit Logs Filters listeners
+        const auditUser = $("#audit-filter-user");
+        if (auditUser) {
+          auditUser.addEventListener("change", renderAuditLogsTable);
+          $("#audit-filter-date").addEventListener("change", renderAuditLogsTable);
+          $("#audit-filter-search").addEventListener("input", renderAuditLogsTable);
+          $("#btn-audit-filter-clear").addEventListener("click", () => {
+            $("#audit-filter-user").value = "ALL";
+            $("#audit-filter-date").value = "";
+            $("#audit-filter-search").value = "";
+            renderAuditLogsTable();
+          });
+        }
       });
 
       // PDF Report Central Print/Preview System
@@ -5270,6 +5422,8 @@
       function renderPrintPreviewSheet() {
         const catFilter = $("#print-filter-cat").value;
         const partFilter = $("#print-filter-part").value;
+        const startDate = $("#print-filter-start-date").value;
+        const endDate = $("#print-filter-end-date").value;
         const content = $("#print-sheet-content");
         if (!content) return;
 
@@ -5277,6 +5431,13 @@
         let title = "";
         let tableHeader = "";
         let rowsHtml = "";
+
+        const isWithinDateRange = (dateStr) => {
+          if (!dateStr) return true;
+          if (startDate && dateStr < startDate) return false;
+          if (endDate && dateStr > endDate) return false;
+          return true;
+        };
 
         if (activePrintType === "dash") {
           title = "รายงานสรุปวัตถุดิบและสต็อกคงเหลือปัจจุบัน";
@@ -5308,7 +5469,8 @@
             if (!item) return false;
             const matchCat = catFilter === "ALL" || item.categoryId === catFilter;
             const matchPart = partFilter === "ALL" || item.partnerId === partFilter;
-            return matchCat && matchPart;
+            const matchDate = isWithinDateRange(log.date);
+            return matchCat && matchPart && matchDate;
           });
 
           rowsHtml = logs.map(log => `
@@ -5332,7 +5494,8 @@
             if (!item) return false;
             const matchCat = catFilter === "ALL" || item.categoryId === catFilter;
             const matchPart = partFilter === "ALL" || item.partnerId === partFilter;
-            return matchCat && matchPart;
+            const matchDate = isWithinDateRange(log.date);
+            return matchCat && matchPart && matchDate;
           });
 
           rowsHtml = logs.map(log => `
@@ -5348,29 +5511,90 @@
           `).join("");
         } else if (activePrintType === "check") {
           title = "รายงานส่วนต่างผลเช็คสต็อกจริงหน้าร้าน";
-          tableHeader = `<tr><th>รหัส</th><th>ชื่อวัตถุดิบ</th><th class="num">สต็อกระบบ</th><th class="num">นับได้จริง</th><th class="num">ส่วนต่าง</th><th>หน่วย</th></tr>`;
           
-          const filtered = state.products.filter(item => {
-            const matchCat = catFilter === "ALL" || item.categoryId === catFilter;
-            const matchPart = partFilter === "ALL" || item.partnerId === partFilter;
-            return matchCat && matchPart;
+          if (startDate || endDate) {
+            tableHeader = `<tr><th>วันเวลา</th><th>วันที่ตรวจ</th><th>รหัส</th><th>วัตถุดิบ</th><th class="num">เดิม</th><th class="num">นับได้</th><th class="num">ส่วนต่าง</th><th>หน่วย</th><th>ผู้ตรวจ</th></tr>`;
+            
+            const logs = state.historyLogs.filter(log => {
+              if (log.type !== "AUDIT") return false;
+              const item = state.products.find(p => p.id === log.itemId);
+              if (!item) return false;
+              const matchCat = catFilter === "ALL" || item.categoryId === catFilter;
+              const matchPart = partFilter === "ALL" || item.partnerId === partFilter;
+              const matchDate = isWithinDateRange(log.date);
+              return matchCat && matchPart && matchDate;
+            });
+            
+            rowsHtml = logs.map(log => {
+              const m = log.note.match(/เดิม\s*([\d.]+)\s*->\s*นับได้\s*([\d.]+)/);
+              const oldStock = m ? m[1] : "-";
+              const diff = m ? (parseFloat(log.qty) - parseFloat(oldStock)).toFixed(2) : "-";
+              const diffStr = diff === "-" ? "-" : parseFloat(diff) === 0 ? "ตรงกัน" : parseFloat(diff) > 0 ? "+" + diff : String(diff);
+              return `
+                <tr>
+                  <td>${log.timestamp}</td>
+                  <td>${formatDateTh(log.date)}</td>
+                  <td><strong>${log.itemCode}</strong></td>
+                  <td>${log.itemName}</td>
+                  <td class="num">${oldStock}</td>
+                  <td class="num" style="font-weight:bold;">${log.qty}</td>
+                  <td class="num" style="font-weight:bold;">${diffStr}</td>
+                  <td>${log.unit}</td>
+                  <td>${log.user}</td>
+                </tr>
+              `;
+            }).join("");
+          } else {
+            tableHeader = `<tr><th>รหัส</th><th>ชื่อวัตถุดิบ</th><th class="num">สต็อกระบบ</th><th class="num">นับได้จริง</th><th class="num">ส่วนต่าง</th><th>หน่วย</th></tr>`;
+            
+            const filtered = state.products.filter(item => {
+              const matchCat = catFilter === "ALL" || item.categoryId === catFilter;
+              const matchPart = partFilter === "ALL" || item.partnerId === partFilter;
+              return matchCat && matchPart;
+            });
+
+            rowsHtml = sortProductsByCategoryAndCode(filtered).map(item => {
+              const actualVal = state.tempActualCounts[item.id] !== undefined ? parseFloat(state.tempActualCounts[item.id]) : "";
+              let diffStr = "-";
+              if (actualVal !== "") {
+                const diff = Number((actualVal - item.stock).toFixed(2));
+                diffStr = diff === 0 ? "ตรงกัน" : diff > 0 ? "+" + diff : String(diff);
+              }
+              return `
+                <tr>
+                  <td><strong>${item.code}</strong></td>
+                  <td>${item.name}</td>
+                  <td class="num">${item.stock}</td>
+                  <td class="num">${actualVal !== "" ? actualVal : "ไม่ได้นับ"}</td>
+                  <td class="num" style="font-weight:bold;">${diffStr}</td>
+                  <td>${item.unit}</td>
+                </tr>
+              `;
+            }).join("");
+          }
+        } else if (activePrintType === "po") {
+          title = "รายงานประวัติการออกใบสั่งซื้อวัตถุดิบแยกตามพาร์ทเนอร์";
+          tableHeader = `<tr><th>วันเวลา</th><th>วันที่สั่งซื้อ</th><th>พาร์ทเนอร์</th><th>จำนวนรายการ</th><th>ผู้ทำรายการ</th><th>รายละเอียดวัตถุดิบในบิล</th></tr>`;
+          
+          const logs = state.poHistory.filter(h => {
+            const matchPart = partFilter === "ALL" || h.partnerId === partFilter;
+            const matchDate = isWithinDateRange(h.rawDate);
+            return matchPart && matchDate;
           });
 
-          rowsHtml = sortProductsByCategoryAndCode(filtered).map(item => {
-            const actualVal = state.tempActualCounts[item.id] !== undefined ? parseFloat(state.tempActualCounts[item.id]) : "";
-            let diffStr = "-";
-            if (actualVal !== "") {
-              const diff = Number((actualVal - item.stock).toFixed(2));
-              diffStr = diff === 0 ? "ตรงกัน" : diff > 0 ? "+" + diff : String(diff);
-            }
+          rowsHtml = logs.map(h => {
+            const itemDetails = Array.isArray(h.items) 
+              ? h.items.map(it => `• [${it.code}] ${it.name} (${it.qty} ${it.unit})`).join("<br>")
+              : "-";
+            const timeStr = h.id.split("-")[1] ? new Date(parseInt(h.id.split("-")[1])).toLocaleTimeString("th-TH", {hour:"2-digit", minute:"2-digit"}) : "-";
             return `
               <tr>
-                <td><strong>${item.code}</strong></td>
-                <td>${item.name}</td>
-                <td class="num">${item.stock}</td>
-                <td class="num">${actualVal !== "" ? actualVal : "ไม่ได้นับ"}</td>
-                <td class="num" style="font-weight:bold;">${diffStr}</td>
-                <td>${item.unit}</td>
+                <td>${timeStr}</td>
+                <td>${formatDateTh(h.rawDate)}</td>
+                <td><strong>${h.partnerName}</strong></td>
+                <td class="num">${h.itemCount}</td>
+                <td>${h.sender}</td>
+                <td style="text-align:left; font-size:12.5px;">${itemDetails}</td>
               </tr>
             `;
           }).join("");
@@ -5397,6 +5621,8 @@
       // Event bindings for printing
       $("#print-filter-cat").addEventListener("change", renderPrintPreviewSheet);
       $("#print-filter-part").addEventListener("change", renderPrintPreviewSheet);
+      $("#print-filter-start-date").addEventListener("change", renderPrintPreviewSheet);
+      $("#print-filter-end-date").addEventListener("change", renderPrintPreviewSheet);
       $("#btn-print-modal-close").onclick = () => $("#print-preview-modal").style.display = "none";
       $("#btn-print-modal-cancel").onclick = () => $("#print-preview-modal").style.display = "none";
       $("#btn-print-modal-submit").onclick = () => {
@@ -5549,14 +5775,47 @@
         renderAll();
       });
 
+      function populateAuditUserOptions() {
+        const select = $("#audit-filter-user");
+        if (!select) return;
+        const prevValue = select.value || "ALL";
+        
+        // Extract unique usernames from historyLogs
+        const loggedUsers = Array.from(new Set(state.historyLogs.map(log => log.user).filter(Boolean)));
+        
+        let optionsHtml = `<option value="ALL">ทุกคน (ผู้ดำเนินการทั้งหมด)</option>`;
+        loggedUsers.forEach(username => {
+          optionsHtml += `<option value="${escapeHtml(username)}">${escapeHtml(username)}</option>`;
+        });
+        select.innerHTML = optionsHtml;
+        select.value = loggedUsers.includes(prevValue) ? prevValue : "ALL";
+      }
+
       function renderAuditLogsTable() {
         const body = $("#audit-table-body");
         if (!body) return;
-        if (state.historyLogs.length === 0) {
-          body.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--muted); padding:32px;">ไม่มีข้อมูลประวัติบันทึก</td></tr>`;
+        
+        populateAuditUserOptions();
+        
+        const userFilter = $("#audit-filter-user")?.value || "ALL";
+        const dateFilter = $("#audit-filter-date")?.value || "";
+        const searchQuery = ($("#audit-filter-search")?.value || "").trim().toLowerCase();
+
+        const filteredLogs = state.historyLogs.filter(log => {
+          const matchUser = userFilter === "ALL" || log.user === userFilter;
+          const matchDate = !dateFilter || log.date === dateFilter;
+          const matchSearch = !searchQuery || 
+            log.itemCode.toLowerCase().includes(searchQuery) || 
+            log.itemName.toLowerCase().includes(searchQuery) ||
+            log.note.toLowerCase().includes(searchQuery);
+          return matchUser && matchDate && matchSearch;
+        });
+
+        if (filteredLogs.length === 0) {
+          body.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--muted); padding:32px;">ไม่พบรายการประวัติบันทึกตามเงื่อนไขตัวกรอง</td></tr>`;
           return;
         }
-        body.innerHTML = state.historyLogs.map(log => {
+        body.innerHTML = filteredLogs.map(log => {
           let badgeColorStyle = "background:var(--surface-alt); color:var(--muted);";
           let actionLabel = "เช็คสต็อกจริง";
           if (log.type === "IN") {
