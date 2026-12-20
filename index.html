@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <!-- Firebase App, Database & Firestore Compat CDN SDKs -->
-   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <!-- JsBarcode Script Library for generating barcodes -->
@@ -1830,6 +1830,17 @@
             </div>
           </div>
           <div id="pending-approvals-container"></div>
+        </div>
+
+        <!-- USER MANAGEMENT CARD -->
+        <div class="card" style="border-left: 4px solid var(--brand-accent); margin-bottom: var(--space-6);">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">👥 จัดการรายชื่อสมาชิกและสิทธิ์ผู้ใช้งานทั้งหมด</h2>
+              <p class="card-subtitle">ผู้ดูแลระบบสามารถลบผู้ใช้ หรือปรับเปลี่ยนตำแหน่งสิทธิ์การเข้าใช้งานได้</p>
+            </div>
+          </div>
+          <div id="users-manage-container"></div>
         </div>
 
         <div class="card">
@@ -5890,6 +5901,67 @@
         });
       }
 
+      function renderUsersManageList() {
+        const container = $("#users-manage-container");
+        if (!container) return;
+        
+        const approvedUsers = state.users.filter(u => u.isApproved);
+        if (approvedUsers.length === 0) {
+          container.innerHTML = `<div style="text-align:center; padding:12px; color:var(--muted); font-size:13px;">ไม่มีสมาชิกที่อนุมัติแล้วในขณะนี้</div>`;
+          return;
+        }
+        
+        container.innerHTML = approvedUsers.map(u => {
+          const isSelf = state.currentUser && state.currentUser.username === u.username;
+          return `
+            <div class="tag-row" style="margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+              <div class="tag-info">
+                <strong>👤 ${escapeHtml(u.username)}</strong>
+                <span class="partner-type-badge ${u.role === 'Super Admin' ? 'makro' : ''}">
+                  ${escapeHtml(u.role)}
+                </span>
+                ${isSelf ? `<span class="partner-type-badge" style="background:var(--ok-soft); color:var(--ok); font-size:10px; margin:0;">คุณ (บัญชีปัจจุบัน)</span>` : ""}
+              </div>
+              <div style="display:flex; gap:8px; align-items:center;">
+                ${isSelf ? "" : `
+                  <select class="select input-sm js-user-role-select" data-user="${escapeHtml(u.username)}" style="width:130px; padding:4px 8px; font-size:12px; height:auto;">
+                    <option value="Staff" ${u.role === "Staff" ? "selected" : ""}>Staff (พนักงาน)</option>
+                    <option value="Super Admin" ${u.role === "Super Admin" ? "selected" : ""}>Super Admin</option>
+                  </select>
+                  <button type="button" class="btn btn-danger btn-sm js-user-delete" data-user="${escapeHtml(u.username)}" style="padding:4px 8px; font-size:12px;">ลบบัญชี</button>
+                `}
+              </div>
+            </div>
+          `;
+        }).join("");
+        
+        container.querySelectorAll(".js-user-role-select").forEach(select => {
+          select.addEventListener("change", (e) => {
+            const targetUser = e.target.dataset.user;
+            const newRole = e.target.value;
+            const uObj = state.users.find(u => u.username === targetUser);
+            if (uObj) {
+              uObj.role = newRole;
+              saveStateToLocalStorage();
+              addSystemAlert(`⚙️ ปรับเปลี่ยนตำแหน่งของ "${targetUser}" เป็น ${newRole}`, "info");
+              showToast(`เปลี่ยนตำแหน่ง "${targetUser}" สำเร็จ`, "ok");
+              renderAll();
+            }
+          });
+        });
+        
+        container.querySelectorAll(".js-user-delete").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const targetUser = btn.dataset.user;
+            state.users = state.users.filter(u => u.username !== targetUser);
+            saveStateToLocalStorage();
+            addSystemAlert(`🗑️ ลบบัญชีผู้ใช้ "${targetUser}" ออกจากระบบ`, "warn");
+            showToast(`ลบบัญชีผู้ใช้งาน "${targetUser}" สำเร็จ`, "info");
+            renderAll();
+          });
+        });
+      }
+
       $("#btn-toggle-forecasting").addEventListener("click", () => {
         const container = $("#dashboard-forecasting-card");
         if (container.style.display === "none") {
@@ -5938,6 +6010,7 @@
         if (state.currentUser && state.currentUser.role === "Super Admin") {
           renderAuditLogsTable();
           renderPendingApprovals();
+          renderUsersManageList();
         }
       }
 
