@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <!-- Firebase App, Database & Firestore Compat CDN SDKs -->
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <!-- JsBarcode Script Library for generating barcodes -->
@@ -954,6 +954,8 @@
       body.printing-report #print-preview-modal .card-header,
       body.printing-report #print-preview-modal .filter-bar,
       body.printing-report #print-preview-modal .btn,
+      body.printing-report #print-preview-modal .no-print,
+      body.printing-report #print-preview-modal #print-modal-title,
       body.printing-report #print-preview-modal #btn-print-modal-close {
         display: none !important;
       }
@@ -962,6 +964,87 @@
         padding: 0 !important;
         margin: 0 !important;
         overflow: visible !important;
+      }
+    }
+    /* Barcode Label Sheet & Print Styles */
+    .barcode-label-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 10px;
+      background: #ffffff;
+    }
+    .barcode-label-item {
+      border: 1px dashed #adb5bd;
+      border-radius: 6px;
+      padding: 8px 6px;
+      text-align: center;
+      background: #ffffff;
+      color: #111111;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+    .barcode-label-name {
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.25;
+      margin-bottom: 4px;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+    }
+    .barcode-label-code {
+      font-size: 11px;
+      color: #495057;
+      margin-top: 2px;
+    }
+    @media print {
+      body.printing-barcodes .app-header,
+      body.printing-barcodes .filter-bar,
+      body.printing-barcodes .no-print,
+      body.printing-barcodes .toast-stack,
+      body.printing-barcodes #main-app > header,
+      body.printing-barcodes #main-app > main > section {
+        display: none !important;
+      }
+      body.printing-barcodes #barcode-print-modal {
+        display: block !important;
+        position: static !important;
+        background: none !important;
+        padding: 0 !important;
+        overflow: visible !important;
+        z-index: auto !important;
+      }
+      body.printing-barcodes #barcode-print-modal .card {
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        max-width: 100% !important;
+        max-height: none !important;
+        overflow: visible !important;
+      }
+      body.printing-barcodes #barcode-print-modal .no-print {
+        display: none !important;
+      }
+      body.printing-barcodes #barcode-print-sheet-wrapper {
+        border: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        overflow: visible !important;
+      }
+      body.printing-barcodes .barcode-label-grid {
+        grid-template-columns: repeat(3, 1fr) !important;
+        gap: 8px !important;
+      }
+      body.printing-barcodes .barcode-label-item {
+        border: 1px dashed #888888 !important;
       }
     }
     /* Print Stylesheet for Makro Purchase Order */
@@ -1218,9 +1301,8 @@
           </div>
 
           <!-- Barcode Quick Scanner Input Bar -->
-          <div style="display:flex; align-items:center; gap:12px; margin-bottom:16px; background:var(--info-soft); padding:10px 14px; border-radius:var(--radius-sm); border:1px solid #a5d8ff;" class="no-print">
-            <strong style="font-size:14px; color:#1864ab; white-space:nowrap;">🔍 ค้นหาด้วยบาร์โค้ด:</strong>
-            <div style="flex:1;"></div>
+          <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:16px; background:var(--info-soft); padding:10px 14px; border-radius:var(--radius-sm); border:1px solid #a5d8ff;" class="no-print">
+            <strong style="font-size:14px; color:#1864ab;">🔍 ค้นหาด้วยบาร์โค้ด:</strong>
             <button type="button" class="btn btn-secondary btn-sm" id="btn-camera-scan-dash" style="background:var(--surface); border-color:var(--border);">📷 เปิดกล้องสแกน</button>
           </div>
 
@@ -1308,9 +1390,8 @@
               </div>
 
               <!-- Stock-In Barcode Scanner Input Bar -->
-              <div style="display:flex; align-items:center; gap:12px; margin:0 24px 16px 24px; background:var(--ok-soft); padding:10px 14px; border-radius:var(--radius-sm); border:1px solid #b2f2bb;" class="no-print">
-                <strong style="font-size:14px; color:var(--ok); white-space:nowrap;">🟢 สแกนบาร์โค้ดรับของเข้า (+1 ด่วน):</strong>
-                <div style="flex:1;"></div>
+              <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin:0 0 16px 0; background:var(--ok-soft); padding:10px 14px; border-radius:var(--radius-sm); border:1px solid #b2f2bb;" class="no-print">
+                <strong style="font-size:14px; color:var(--ok);">🟢 สแกนบาร์โค้ดรับของเข้า (+1 ด่วน):</strong>
                 <button type="button" class="btn btn-secondary btn-sm" id="btn-camera-scan-in" style="background:var(--surface); border-color:var(--border);">📷 เปิดกล้องสแกน</button>
               </div>
 
@@ -1392,9 +1473,8 @@
               </div>
 
               <!-- Stock-Out Barcode Scanner Input Bar -->
-              <div style="display:flex; align-items:center; gap:12px; margin:0 24px 16px 24px; background:var(--brand-soft); padding:10px 14px; border-radius:var(--radius-sm); border:1px solid #ffc9c9;" class="no-print">
-                <strong style="font-size:14px; color:var(--brand); white-space:nowrap;">🔴 สแกนบาร์โค้ดเบิกจ่าย (-1 ด่วน):</strong>
-                <div style="flex:1;"></div>
+              <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin:0 0 16px 0; background:var(--brand-soft); padding:10px 14px; border-radius:var(--radius-sm); border:1px solid #ffc9c9;" class="no-print">
+                <strong style="font-size:14px; color:var(--brand);">🔴 สแกนบาร์โค้ดเบิกจ่าย (-1 ด่วน):</strong>
                 <button type="button" class="btn btn-secondary btn-sm" id="btn-camera-scan-out" style="background:var(--surface); border-color:var(--border);">📷 เปิดกล้องสแกน</button>
               </div>
 
@@ -1445,9 +1525,8 @@
           </div>
 
           <!-- Stock-Check Barcode Scanner & Camera Input Bar -->
-          <div style="display:flex; align-items:center; gap:12px; margin:0 24px 16px 24px; background:var(--info-soft); padding:10px 14px; border-radius:var(--radius-sm); border:1px solid #a5d8ff;" class="no-print">
-            <strong style="font-size:14px; color:#1864ab; white-space:nowrap;">📋 สแกนเช็คสต็อกด่วน (+1):</strong>
-            <div style="flex:1;"></div>
+          <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin:0 0 16px 0; background:var(--info-soft); padding:10px 14px; border-radius:var(--radius-sm); border:1px solid #a5d8ff;" class="no-print">
+            <strong style="font-size:14px; color:#1864ab;">📋 สแกนเช็คสต็อกด่วน (+1):</strong>
             <button type="button" class="btn btn-secondary btn-sm" id="btn-camera-scan-check" style="background:var(--surface); border-color:var(--border);">📷 เปิดกล้องสแกน</button>
           </div>
 
@@ -1517,141 +1596,146 @@
 
       <!-- TAB 6: ADD / EDIT PRODUCTS -->
       <section id="view-products" class="view-panel">
-        <div class="grid-sidebar">
-          <div class="card">
-            <div class="card-header">
-              <div>
-                <h2 class="card-title" id="product-form-title">เพิ่มสินค้าใหม่</h2>
-                <p class="card-subtitle">กำหนดรหัส ชื่อ รูปภาพ พาร์ทเนอร์ และเกณฑ์สต็อก</p>
+        <div id="product-form-card" class="card" style="display:none;">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title" id="product-form-title">เพิ่มสินค้าใหม่</h2>
+              <p class="card-subtitle">กำหนดรหัส ชื่อ รูปภาพ พาร์ทเนอร์ และเกณฑ์สต็อก</p>
+            </div>
+          </div>
+          <form id="product-form">
+            <input type="hidden" id="prod-id">
+            <div class="form-grid">
+              <div class="field">
+                <label for="prod-code">รหัสสินค้า *</label>
+                <input type="text" id="prod-code" class="input" placeholder="เช่น D01, MK01" required>
+              </div>
+              <div class="field">
+                <label for="prod-barcode">รหัสบาร์โค้ด (Barcode)</label>
+                <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                  <input type="text" id="prod-barcode" class="input" style="flex:1; min-width:140px;" placeholder="ยิงบาร์โค้ด พิมพ์ หรือกดสแกน">
+                  <button type="button" class="btn btn-secondary btn-sm" id="btn-camera-scan-prod" style="white-space:nowrap;">📷 สแกน</button>
+                </div>
+              </div>
+              <div class="field">
+                <label for="prod-unit">หน่วยนับ *</label>
+                <input type="text" id="prod-unit" class="input" placeholder="เช่น pcs, แพ็ค, ถุง, แกลลอน" value="ถุง" required>
               </div>
             </div>
-            <form id="product-form">
-              <input type="hidden" id="prod-id">
-              <div class="form-grid">
-                <div class="field">
-                  <label for="prod-code">รหัสสินค้า *</label>
-                  <input type="text" id="prod-code" class="input" placeholder="เช่น D01, MK01" required>
-                </div>
-                <div class="field">
-                  <label for="prod-barcode">รหัสบาร์โค้ด (Barcode)</label>
-                  <input type="text" id="prod-barcode" class="input" placeholder="ยิงบาร์โค้ด หรือพิมพ์ตัวเลข">
-                </div>
-                <div class="field">
-                  <label for="prod-unit">หน่วยนับ *</label>
-                  <input type="text" id="prod-unit" class="input" placeholder="เช่น pcs, แพ็ค, ถุง, แกลลอน" value="ถุง" required>
-                </div>
+            <div class="field">
+              <label for="prod-name">ชื่อสินค้า *</label>
+              <input type="text" id="prod-name" class="input" placeholder="เช่น เต้าหู้ปลา, บะหมี่ไข่" required>
+            </div>
+            <div class="form-grid">
+              <div class="field">
+                <label for="prod-category">หมวดหมู่สินค้า *</label>
+                <select id="prod-category" class="select" required></select>
               </div>
               <div class="field">
-                <label for="prod-name">ชื่อสินค้า *</label>
-                <input type="text" id="prod-name" class="input" placeholder="เช่น เต้าหู้ปลา, บะหมี่ไข่" required>
+                <label for="prod-partner">พาร์ทเนอร์สั่งซื้อ *</label>
+                <select id="prod-partner" class="select" required></select>
               </div>
-              <div class="form-grid">
-                <div class="field">
-                  <label for="prod-category">หมวดหมู่สินค้า *</label>
-                  <select id="prod-category" class="select" required></select>
-                </div>
-                <div class="field">
-                  <label for="prod-partner">พาร์ทเนอร์สั่งซื้อ *</label>
-                  <select id="prod-partner" class="select" required></select>
-                </div>
-              </div>
-              <div class="form-grid">
-                <div class="field">
-                  <label for="prod-stock">สต็อกคงเหลือเริ่มต้น</label>
-                  <input type="number" id="prod-stock" class="input num-input" value="0" min="0" step="any" required>
-                </div>
-                <div class="field">
-                  <label for="prod-daily">ปริมาณการใช้ต่อวัน</label>
-                  <input type="number" id="prod-daily" class="input num-input" value="1" min="0" step="any" required>
-                </div>
-              </div>
-              <div class="form-grid">
-                <div class="field">
-                  <label for="prod-min">เหลือเท่าไหร่ควรสั่ง (จุดสั่งซื้อ)</label>
-                  <input type="number" id="prod-min" class="input num-input" value="2" min="0" step="any" required>
-                </div>
-                <div class="field">
-                  <label for="prod-order-qty">ต้องสั่งเท่าไหร่ (จำนวนสั่งใน PO)</label>
-                  <input type="number" id="prod-order-qty" class="input num-input" value="5" min="1" step="any" required>
-                </div>
+            </div>
+            <div class="form-grid">
+              <div class="field">
+                <label for="prod-stock">สต็อกคงเหลือเริ่มต้น</label>
+                <input type="number" id="prod-stock" class="input num-input" value="0" min="0" step="any" required>
               </div>
               <div class="field">
-                <label for="prod-note">หมายเหตุใบสั่งซื้อ (สำหรับ Makro)</label>
-                <input type="text" id="prod-note" class="input" placeholder="เช่น 1แพ็คมี3 ถุง หรือเว้นว่างได้">
+                <label for="prod-daily">ปริมาณการใช้ต่อวัน</label>
+                <input type="number" id="prod-daily" class="input num-input" value="1" min="0" step="any" required>
+              </div>
+            </div>
+            <div class="form-grid">
+              <div class="field">
+                <label for="prod-min">เหลือเท่าไหร่ควรสั่ง (จุดสั่งซื้อ)</label>
+                <input type="number" id="prod-min" class="input num-input" value="2" min="0" step="any" required>
               </div>
               <div class="field">
-                <label>รูปภาพสินค้า (แสดงในใบสั่งซื้อ Makro)</label>
-                <div class="img-upload-box">
-                  <img id="prod-img-preview" class="img-preview-lg" alt="ตัวอย่างรูปสินค้า" src="">
-                  <div style="flex:1;">
-                    <input type="file" id="prod-img-file" accept="image/*" class="input input-sm">
-                    <div style="margin-top:6px; display:flex; gap:6px;">
-                      <button type="button" class="btn btn-secondary btn-sm" id="btn-clear-img">ลบรูปภาพ</button>
-                    </div>
+                <label for="prod-order-qty">ต้องสั่งเท่าไหร่ (จำนวนสั่งใน PO)</label>
+                <input type="number" id="prod-order-qty" class="input num-input" value="5" min="1" step="any" required>
+              </div>
+            </div>
+            <div class="field">
+              <label for="prod-note">หมายเหตุใบสั่งซื้อ (สำหรับ Makro)</label>
+              <input type="text" id="prod-note" class="input" placeholder="เช่น 1แพ็คมี3 ถุง หรือเว้นว่างได้">
+            </div>
+            <div class="field">
+              <label>รูปภาพสินค้า (แสดงในใบสั่งซื้อ Makro)</label>
+              <div class="img-upload-box">
+                <img id="prod-img-preview" class="img-preview-lg" alt="ตัวอย่างรูปสินค้า" src="">
+                <div style="flex:1;">
+                  <input type="file" id="prod-img-file" accept="image/*" class="input input-sm">
+                  <div style="margin-top:6px; display:flex; gap:6px;">
+                    <button type="button" class="btn btn-secondary btn-sm" id="btn-clear-img">ลบรูปภาพ</button>
                   </div>
                 </div>
               </div>
-              <div style="display:flex; gap:8px; margin-top:16px;">
-                <button type="submit" class="btn btn-primary" style="flex:1;" id="btn-save-prod">บันทึกสินค้า</button>
-                <button type="button" class="btn btn-secondary" id="btn-cancel-edit" style="display:none;">ยกเลิก</button>
-              </div>
-            </form>
+            </div>
+            <div style="display:flex; gap:8px; margin-top:16px;">
+              <button type="submit" class="btn btn-primary" style="flex:1;" id="btn-save-prod">บันทึกสินค้า</button>
+              <button type="button" class="btn btn-secondary" id="btn-cancel-edit">ยกเลิก</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- BULK IMPORT CARD (Hidden) -->
+        <div class="card" style="border-top: 4px solid var(--accent); display:none;">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">📥 นำเข้ารายการสินค้าแบบกลุ่ม (Bulk Import)</h2>
+              <p class="card-subtitle">คัดลอกแถวตารางจาก Excel มาวาง หรืออัปโหลดไฟล์ CSV เพื่อเพิ่มสินค้าพร้อมกันหลายรายการ</p>
+            </div>
           </div>
 
-          <!-- BULK IMPORT CARD -->
-          <div class="card" style="border-top: 4px solid var(--accent);">
-            <div class="card-header">
-              <div>
-                <h2 class="card-title">📥 นำเข้ารายการสินค้าแบบกลุ่ม (Bulk Import)</h2>
-                <p class="card-subtitle">คัดลอกแถวตารางจาก Excel มาวาง หรืออัปโหลดไฟล์ CSV เพื่อเพิ่มสินค้าพร้อมกันหลายรายการ</p>
-              </div>
-            </div>
-
-            <!-- Tab Selection inside Import Card -->
-            <div style="display:flex; gap:6px; margin-bottom:14px; background:var(--surface-alt); padding:3px; border-radius:6px;">
-              <button type="button" class="btn btn-secondary btn-sm" id="tab-import-paste" style="flex:1; background:var(--surface); border:none; box-shadow:var(--shadow); font-size:12px; padding:6px;">📋 วางข้อความจาก Excel</button>
-              <button type="button" class="btn btn-secondary btn-sm" id="tab-import-file" style="flex:1; background:transparent; border:none; box-shadow:none; font-size:12px; padding:6px;">📄 อัปโหลดไฟล์ CSV</button>
-            </div>
-
-            <!-- Paste Area -->
-            <div id="import-paste-area">
-              <div class="field">
-                <label>คัดลอกแถวตารางจาก Excel แล้ววางที่นี่ (ใช้ปุ่ม Tab หรือ Comma คั่นคอลัมน์)</label>
-                <textarea id="import-text-input" class="textarea" rows="5" style="font-family:monospace; font-size:11.5px;" placeholder="ตัวอย่าง:&#10;RN01	เนื้อวัว	เนื้อสัตว์	เขียงเนื้อ	10	2	3	5	Kg	หมายเหตุ"></textarea>
-                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-top:6px;">
-                  <span class="helper-text">* ลำดับคอลัมน์: รหัส, ชื่อสินค้า, หมวดหมู่, พาร์ทเนอร์, สต็อก, ใช้ต่อวัน, จุดควรสั่ง, ยอดสั่ง PO, หน่วย, หมายเหตุ</span>
-                  <button type="button" class="btn btn-secondary btn-sm" id="btn-import-copy-sample" style="padding:4px 8px; font-size:11.5px;">📋 คัดลอกตัวอย่างเพื่อทดลองวาง</button>
-                </div>
-              </div>
-            </div>
-
-            <!-- File Upload Area -->
-            <div id="import-file-area" style="display:none;">
-              <div class="field">
-                <label for="import-csv-file">เลือกไฟล์ CSV (.csv)</label>
-                <div style="display:flex; gap:8px; align-items:center;">
-                  <input type="file" id="import-csv-file" accept=".csv" class="input input-sm" style="flex:1;">
-                  <button type="button" class="btn btn-secondary btn-sm" id="btn-import-download-template" style="padding:8px 12px; font-size:12px; font-weight:600;">📥 ดาวน์โหลดไฟล์เทมเพลต CSV</button>
-                </div>
-                <span class="helper-text">* บรรทัดแรกต้องไม่มีหัวตาราง (หรือทำตามลำดับคอลัมน์ข้างต้น)</span>
-              </div>
-            </div>
-
-            <button type="button" class="btn btn-accent" id="btn-submit-bulk-import" style="width:100%; margin-top:12px; font-weight:700;">📥 ยืนยันการนำเข้าวัตถุดิบทั้งหมด</button>
+          <!-- Tab Selection inside Import Card -->
+          <div style="display:flex; gap:6px; margin-bottom:14px; background:var(--surface-alt); padding:3px; border-radius:6px;">
+            <button type="button" class="btn btn-secondary btn-sm" id="tab-import-paste" style="flex:1; background:var(--surface); border:none; box-shadow:var(--shadow); font-size:12px; padding:6px;">📋 วางข้อความจาก Excel</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="tab-import-file" style="flex:1; background:transparent; border:none; box-shadow:none; font-size:12px; padding:6px;">📄 อัปโหลดไฟล์ CSV</button>
           </div>
 
-          <div class="card">
-            <div class="card-header">
-              <div>
-                <h2 class="card-title">รายการสินค้าทั้งหมดในระบบ</h2>
-                <p class="card-subtitle">คลิกแก้ไขเพื่อเปลี่ยนรูปภาพ รหัส หรือจำนวนสั่งซื้อใน PO</p>
+          <!-- Paste Area -->
+          <div id="import-paste-area">
+            <div class="field">
+              <label>คัดลอกแถวตารางจาก Excel แล้ววางที่นี่ (ใช้ปุ่ม Tab หรือ Comma คั่นคอลัมน์)</label>
+              <textarea id="import-text-input" class="textarea" rows="5" style="font-family:monospace; font-size:11.5px;" placeholder="ตัวอย่าง:&#10;RN01	เนื้อวัว	เนื้อสัตว์	เขียงเนื้อ	10	2	3	5	Kg	หมายเหตุ"></textarea>
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-top:6px;">
+                <span class="helper-text">* ลำดับคอลัมน์: รหัส, ชื่อสินค้า, หมวดหมู่, พาร์ทเนอร์, สต็อก, ใช้ต่อวัน, จุดควรสั่ง, ยอดสั่ง PO, หน่วย, หมายเหตุ</span>
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-import-copy-sample" style="padding:4px 8px; font-size:11.5px;">📋 คัดลอกตัวอย่างเพื่อทดลองวาง</button>
               </div>
             </div>
-            <div class="filter-bar" style="margin-bottom: 16px;">
-              <input type="search" id="product-manage-search" class="input" placeholder="🔍 ค้นหาด้วยรหัส หรือ ชื่อวัตถุดิบเพื่อย่นเวลา...">
-            </div>
-            <div id="products-manage-list"></div>
           </div>
+
+          <!-- File Upload Area -->
+          <div id="import-file-area" style="display:none;">
+            <div class="field">
+              <label for="import-csv-file">เลือกไฟล์ CSV (.csv)</label>
+              <div style="display:flex; gap:8px; align-items:center;">
+                <input type="file" id="import-csv-file" accept=".csv" class="input input-sm" style="flex:1;">
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-import-download-template" style="padding:8px 12px; font-size:12px; font-weight:600;">📥 ดาวน์โหลดไฟล์เทมเพลต CSV</button>
+              </div>
+              <span class="helper-text">* บรรทัดแรกต้องไม่มีหัวตาราง (หรือทำตามลำดับคอลัมน์ข้างต้น)</span>
+            </div>
+          </div>
+
+          <button type="button" class="btn btn-accent" id="btn-submit-bulk-import" style="width:100%; margin-top:12px; font-weight:700;">📥 ยืนยันการนำเข้าวัตถุดิบทั้งหมด</button>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">รายการสินค้าทั้งหมดในระบบ</h2>
+              <p class="card-subtitle">คลิกแก้ไขเพื่อเปลี่ยนรูปภาพ รหัส หรือจำนวนสั่งซื้อใน PO</p>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-open-barcode-print">🏷️ พิมพ์ป้ายบาร์โค้ด</button>
+              <button type="button" class="btn btn-primary btn-sm" id="btn-show-add-product">➕ เพิ่มสินค้าใหม่</button>
+            </div>
+          </div>
+          <div class="filter-bar" style="margin-bottom: 16px;">
+            <input type="search" id="product-manage-search" class="input" placeholder="🔍 ค้นหาด้วยรหัส หรือ ชื่อวัตถุดิบเพื่อย่นเวลา...">
+          </div>
+          <div id="products-manage-list"></div>
         </div>
       </section>
 
@@ -2048,8 +2132,9 @@
         </div>
       </div>
 
-      <div style="margin-top:24px; display:flex; gap:8px;">
+      <div style="margin-top:24px; display:flex; gap:8px; flex-wrap:wrap;">
         <button type="button" class="btn btn-secondary" id="btn-detail-modal-close-bottom" style="flex:1;">ปิดหน้าต่าง</button>
+        <button type="button" class="btn btn-secondary" id="btn-detail-modal-print-barcode" style="flex:1;">🏷️ พิมพ์บาร์โค้ด</button>
         <button type="button" class="btn btn-primary" id="btn-detail-modal-edit" style="flex:1;">✏️ แก้ไขข้อมูลวัตถุดิบ</button>
       </div>
     </div>
@@ -2077,7 +2162,7 @@
   <!-- Print Filter & Preview Modal -->
   <div id="print-preview-modal" class="no-print" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:1600; align-items:center; justify-content:center; padding:16px;">
     <div class="card" style="max-width:800px; width:100%; margin:0; max-height:95vh; overflow-y:auto; border-top: 5px solid var(--brand); text-align:left;">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <div class="card-header no-print" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
         <h3 class="card-title" id="print-modal-title" style="font-size:18px;">🖨️ ตั้งค่าตัวกรองและพรีวิวรายงานเพื่อพิมพ์ PDF</h3>
         <button type="button" id="btn-print-modal-close" style="background:transparent; border:none; font-size:18px; cursor:pointer;">✕</button>
       </div>
@@ -2108,6 +2193,42 @@
       <div style="display:flex; justify-content:flex-end; gap:8px;">
         <button type="button" class="btn btn-secondary" id="btn-print-modal-cancel">ยกเลิก</button>
         <button type="button" class="btn btn-primary" id="btn-print-modal-submit">🖨️ ดำเนินการพิมพ์เป็น PDF (Print)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Barcode Label Print Modal -->
+  <div id="barcode-print-modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.55); z-index:1650; align-items:center; justify-content:center; padding:16px;">
+    <div class="card" style="max-width:860px; width:100%; margin:0; max-height:95vh; overflow-y:auto; border-top: 5px solid var(--brand); text-align:left;">
+      <div class="card-header no-print" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <div>
+          <h3 class="card-title" style="font-size:18px;">🏷️ พิมพ์ป้ายบาร์โค้ดติดสินค้า</h3>
+          <p class="card-subtitle">เลือกสินค้าและระบุจำนวนดวงที่ต้องการพิมพ์ ระบบสร้างบาร์โค้ด CODE128 จากรหัสบาร์โค้ด/รหัสสินค้าให้อัตโนมัติ</p>
+        </div>
+        <button type="button" id="btn-barcode-modal-close" style="background:transparent; border:none; font-size:18px; cursor:pointer;">✕</button>
+      </div>
+
+      <div class="filter-bar no-print" style="margin-bottom:12px; display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+        <input type="search" id="barcode-print-search" class="input input-sm" placeholder="🔍 ค้นหารหัส หรือ ชื่อสินค้า..." style="flex:1; min-width:180px;">
+        <select id="barcode-print-cat" class="select input-sm" style="width:auto; min-width:150px;"></select>
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-barcode-select-all">✔️ เลือกทั้งหมด</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-barcode-select-none">❌ ล้างที่เลือก</button>
+      </div>
+
+      <div class="no-print" style="max-height:200px; overflow-y:auto; border:1px solid var(--border); border-radius:var(--radius-sm); margin-bottom:16px; background:var(--surface);">
+        <div id="barcode-print-selector-list"></div>
+      </div>
+
+      <div class="no-print" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:8px;">
+        <strong style="font-size:14px;">ตัวอย่างแผ่นป้ายบาร์โค้ด (<span id="barcode-total-labels-count">0</span> ดวง)</strong>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-barcode-modal-cancel">ปิด</button>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-barcode-print-submit">🖨️ สั่งพิมพ์ป้ายบาร์โค้ด (Print / PDF)</button>
+        </div>
+      </div>
+
+      <div id="barcode-print-sheet-wrapper" style="background:#ffffff; padding:12px; border:1px solid var(--border); border-radius:var(--radius-sm);">
+        <div id="barcode-print-sheet" class="barcode-label-grid"></div>
       </div>
     </div>
   </div>
@@ -4652,7 +4773,11 @@
         $("#prod-note").value = prod.note || "";
         currentUploadedImageData = prod.image || "";
         $("#prod-img-preview").src = currentUploadedImageData || NO_IMG_SVG;
-        $("#btn-cancel-edit").style.display = "inline-flex";
+        const formCard = $("#product-form-card");
+        if (formCard) {
+          formCard.style.display = "block";
+          formCard.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
       }
 
       function resetProductForm() {
@@ -4662,10 +4787,22 @@
         $("#product-form-title").textContent = "เพิ่มสินค้าใหม่";
         currentUploadedImageData = "";
         $("#prod-img-preview").src = NO_IMG_SVG;
-        $("#btn-cancel-edit").style.display = "none";
       }
 
-      $("#btn-cancel-edit").addEventListener("click", resetProductForm);
+      $("#btn-show-add-product").addEventListener("click", () => {
+        resetProductForm();
+        const formCard = $("#product-form-card");
+        if (formCard) {
+          formCard.style.display = "block";
+          formCard.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      });
+
+      $("#btn-cancel-edit").addEventListener("click", () => {
+        resetProductForm();
+        const formCard = $("#product-form-card");
+        if (formCard) formCard.style.display = "none";
+      });
 
       $("#product-form").addEventListener("submit", (e) => {
         e.preventDefault();
@@ -4718,6 +4855,8 @@
           showToast(`เพิ่มสินค้า "${name}" เข้าสู่ระบบเรียบร้อยแล้ว`, "ok");
         }
         resetProductForm();
+        const formCard = $("#product-form-card");
+        if (formCard) formCard.style.display = "none";
         renderAll();
       });
 
@@ -4767,7 +4906,7 @@
         }).join("");
 
         container.innerHTML = `
-          <div class="table-wrap" style="max-height:540px; overflow-y:auto;">
+          <div class="table-wrap">
             <table class="data-table">
               <thead>
                 <tr>
@@ -5254,7 +5393,7 @@
         // Render Barcode SVG natively
         try {
           if (window.JsBarcode) {
-            JsBarcode("#detail-modal-barcode", prod.code, {
+            JsBarcode("#detail-modal-barcode", prod.barcode || prod.code, {
               format: "CODE128",
               width: 1.6,
               height: 48,
@@ -5265,6 +5404,15 @@
           }
         } catch (err) {
           console.warn("JsBarcode failed to generate barcode", err);
+        }
+
+        // Set Print Barcode Button
+        const printBarcodeBtn = $("#btn-detail-modal-print-barcode");
+        if (printBarcodeBtn) {
+          printBarcodeBtn.onclick = () => {
+            $("#product-detail-modal").style.display = "none";
+            openBarcodePrintModal([prod.id]);
+          };
         }
 
         // Set Edit Button
@@ -5363,6 +5511,9 @@
 
         const camCheck = $("#btn-camera-scan-check");
         if (camCheck) camCheck.addEventListener("click", () => openCameraScanner("check"));
+
+        const camProd = $("#btn-camera-scan-prod");
+        if (camProd) camProd.addEventListener("click", () => openCameraScanner("product"));
 
         // Searchable Inputs for forms
         const inInput = $("#in-item-select-input");
@@ -5661,6 +5812,199 @@
         }, 800);
       };
 
+      // Barcode Label Print System
+      let barcodePrintQuantities = {};
+
+      function openBarcodePrintModal(preselectedIds = null) {
+        barcodePrintQuantities = {};
+        if (Array.isArray(preselectedIds) && preselectedIds.length > 0) {
+          preselectedIds.forEach(id => {
+            barcodePrintQuantities[id] = 1;
+          });
+        } else {
+          state.products.forEach(p => {
+            barcodePrintQuantities[p.id] = 1;
+          });
+        }
+
+        const catSelect = $("#barcode-print-cat");
+        if (catSelect) {
+          catSelect.innerHTML = `<option value="ALL">ทุกหมวดหมู่</option>` +
+            state.categories.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)}</option>`).join("");
+        }
+        if ($("#barcode-print-search")) $("#barcode-print-search").value = "";
+
+        $("#barcode-print-modal").style.display = "flex";
+        renderBarcodeSelectorList();
+        renderBarcodePrintSheet();
+      }
+
+      function getFilteredBarcodeProducts() {
+        const search = ($("#barcode-print-search")?.value || "").trim().toLowerCase();
+        const cat = $("#barcode-print-cat")?.value || "ALL";
+        return sortProductsByCode(state.products.filter(p => {
+          const matchSearch = !search ||
+            p.code.toLowerCase().includes(search) ||
+            p.name.toLowerCase().includes(search) ||
+            (p.barcode && p.barcode.toLowerCase().includes(search));
+          const matchCat = cat === "ALL" || p.categoryId === cat;
+          return matchSearch && matchCat;
+        }));
+      }
+
+      function renderBarcodeSelectorList() {
+        const container = $("#barcode-print-selector-list");
+        if (!container) return;
+        const filtered = getFilteredBarcodeProducts();
+        if (filtered.length === 0) {
+          container.innerHTML = `<div style="padding:16px; text-align:center; color:var(--muted); font-size:13px;">ไม่พบสินค้าตามเงื่อนไขที่ค้นหา</div>`;
+          return;
+        }
+        container.innerHTML = filtered.map(p => {
+          const qty = barcodePrintQuantities[p.id] || 0;
+          const isChecked = qty > 0;
+          const barcodeVal = p.barcode || p.code;
+          return `
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding:8px 12px; border-bottom:1px solid var(--border); font-size:13px;">
+              <label style="display:flex; align-items:center; gap:8px; flex:1; cursor:pointer;">
+                <input type="checkbox" class="js-bc-check" data-id="${escapeHtml(p.id)}" ${isChecked ? "checked" : ""}>
+                <span><strong>[${escapeHtml(p.code)}]</strong> ${escapeHtml(p.name)} <span style="color:var(--muted); font-size:11.5px;">(บาร์โค้ด: ${escapeHtml(barcodeVal)})</span></span>
+              </label>
+              <div style="display:flex; align-items:center; gap:6px;">
+                <span style="font-size:12px; color:var(--muted);">จำนวนดวง:</span>
+                <input type="number" class="inline-input js-bc-qty" data-id="${escapeHtml(p.id)}" value="${isChecked ? qty : 1}" min="1" max="100" step="1" style="width:64px; padding:4px 6px;" ${isChecked ? "" : "disabled"}>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        container.querySelectorAll(".js-bc-check").forEach(cb => {
+          cb.addEventListener("change", (e) => {
+            const id = e.target.dataset.id;
+            const qtyInput = container.querySelector(`.js-bc-qty[data-id="${id}"]`);
+            if (e.target.checked) {
+              const q = Math.max(1, parseInt(qtyInput?.value, 10) || 1);
+              barcodePrintQuantities[id] = q;
+              if (qtyInput) qtyInput.disabled = false;
+            } else {
+              delete barcodePrintQuantities[id];
+              if (qtyInput) qtyInput.disabled = true;
+            }
+            renderBarcodePrintSheet();
+          });
+        });
+
+        container.querySelectorAll(".js-bc-qty").forEach(inp => {
+          inp.addEventListener("input", (e) => {
+            const id = e.target.dataset.id;
+            const q = Math.max(1, Math.min(100, parseInt(e.target.value, 10) || 1));
+            if (barcodePrintQuantities[id] !== undefined) {
+              barcodePrintQuantities[id] = q;
+              renderBarcodePrintSheet();
+            }
+          });
+        });
+      }
+
+      function renderBarcodePrintSheet() {
+        const sheet = $("#barcode-print-sheet");
+        const countEl = $("#barcode-total-labels-count");
+        if (!sheet) return;
+
+        const selectedProds = sortProductsByCode(state.products.filter(p => (barcodePrintQuantities[p.id] || 0) > 0));
+        let totalLabels = 0;
+        let html = "";
+
+        selectedProds.forEach(p => {
+          const qty = barcodePrintQuantities[p.id] || 0;
+          const barcodeVal = p.barcode || p.code;
+          for (let i = 0; i < qty; i++) {
+            totalLabels++;
+            html += `
+              <div class="barcode-label-item">
+                <div class="barcode-label-name">${escapeHtml(p.name)}</div>
+                <svg class="js-barcode-label-svg" data-code="${escapeHtml(barcodeVal)}" style="max-width:100%; height:auto;"></svg>
+                <div class="barcode-label-code">รหัส: ${escapeHtml(p.code)}</div>
+              </div>
+            `;
+          }
+        });
+
+        if (countEl) countEl.textContent = totalLabels;
+
+        if (totalLabels === 0) {
+          sheet.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:24px; color:var(--muted); font-size:13px;">กรุณาเลือกสินค้าอย่างน้อย 1 รายการเพื่อสร้างป้ายบาร์โค้ด</div>`;
+          return;
+        }
+
+        sheet.innerHTML = html;
+
+        if (window.JsBarcode) {
+          sheet.querySelectorAll(".js-barcode-label-svg").forEach(svg => {
+            const codeVal = svg.getAttribute("data-code") || "";
+            if (!codeVal) return;
+            try {
+              JsBarcode(svg, codeVal, {
+                format: "CODE128",
+                width: 1.5,
+                height: 40,
+                displayValue: true,
+                fontSize: 11,
+                margin: 2
+              });
+            } catch (err) {
+              console.warn("JsBarcode label error:", err);
+            }
+          });
+        }
+      }
+
+      if ($("#btn-open-barcode-print")) {
+        $("#btn-open-barcode-print").addEventListener("click", () => openBarcodePrintModal());
+      }
+      if ($("#barcode-print-search")) {
+        $("#barcode-print-search").addEventListener("input", renderBarcodeSelectorList);
+      }
+      if ($("#barcode-print-cat")) {
+        $("#barcode-print-cat").addEventListener("change", renderBarcodeSelectorList);
+      }
+      if ($("#btn-barcode-select-all")) {
+        $("#btn-barcode-select-all").addEventListener("click", () => {
+          getFilteredBarcodeProducts().forEach(p => {
+            if (!barcodePrintQuantities[p.id]) barcodePrintQuantities[p.id] = 1;
+          });
+          renderBarcodeSelectorList();
+          renderBarcodePrintSheet();
+        });
+      }
+      if ($("#btn-barcode-select-none")) {
+        $("#btn-barcode-select-none").addEventListener("click", () => {
+          barcodePrintQuantities = {};
+          renderBarcodeSelectorList();
+          renderBarcodePrintSheet();
+        });
+      }
+      if ($("#btn-barcode-modal-close")) {
+        $("#btn-barcode-modal-close").onclick = () => $("#barcode-print-modal").style.display = "none";
+      }
+      if ($("#btn-barcode-modal-cancel")) {
+        $("#btn-barcode-modal-cancel").onclick = () => $("#barcode-print-modal").style.display = "none";
+      }
+      if ($("#btn-barcode-print-submit")) {
+        $("#btn-barcode-print-submit").onclick = () => {
+          const total = parseInt($("#barcode-total-labels-count")?.textContent || "0", 10);
+          if (total <= 0) {
+            showToast("กรุณาเลือกสินค้าอย่างน้อย 1 รายการก่อนสั่งพิมพ์", "warn");
+            return;
+          }
+          document.body.classList.add("printing-barcodes");
+          window.print();
+          setTimeout(() => {
+            document.body.classList.remove("printing-barcodes");
+          }, 800);
+        };
+      }
+
       // Camera Barcode Scanner System
       let html5QrcodeScanner = null;
       let activeScannerTarget = "search"; // "search", "in", "out", "product", "check"
@@ -5764,6 +6108,14 @@
           } else {
             showToast(`❌ ไม่พบบาร์โค้ดสินค้าที่ใช้รหัส: "${val}"`, "error");
           }
+        } else if (activeScannerTarget === "product") {
+          stopCameraScanner();
+          const barcodeInput = $("#prod-barcode");
+          if (barcodeInput) {
+            barcodeInput.value = val;
+            barcodeInput.focus();
+          }
+          showToast(`📷 สแกนบาร์โค้ดสำเร็จ: "${val}"`, "ok");
         }
       }
 
