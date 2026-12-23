@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <!-- Firebase App, Database & Firestore Compat CDN SDKs -->
-   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <!-- JsBarcode Script Library for generating barcodes -->
@@ -4651,21 +4651,31 @@
           return;
         }
         container.innerHTML = state.poHistory.map(h => `
-          <div class="clickable-row js-restore-po" data-id="${escapeHtml(h.id)}" style="display:flex; justify-content:space-between; align-items:center; border-bottom: 1px solid var(--border); padding: 10px 12px; border-radius: 8px; margin-bottom: 6px;">
+          <div class="clickable-row js-view-po-pdf" data-id="${escapeHtml(h.id)}" style="display:flex; justify-content:space-between; align-items:center; border-bottom: 1px solid var(--border); padding: 10px 12px; border-radius: 8px; margin-bottom: 6px; flex-wrap:wrap; gap:8px;">
             <div>
               <strong>📦 ใบสั่งซื้อพาร์ทเนอร์: ${escapeHtml(h.partnerName)}</strong>
               <div class="helper-text">วันที่ระบุในคำสั่งซื้อ: ${escapeHtml(h.date)} • จำนวนวัตถุดิบ: ${h.itemCount} รายการ</div>
             </div>
-            <div style="display:flex; align-items:center; gap:8px;">
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
               <span class="partner-type-badge" style="background:var(--ok-soft); color:var(--ok);">ผู้ส่ง: ${escapeHtml(h.sender)}</span>
-              <button type="button" class="btn btn-primary btn-sm" style="padding:4px 8px; font-size:11px;">🔍 ดูรายการ</button>
+              <button type="button" class="btn btn-secondary btn-sm js-restore-po-btn" data-id="${escapeHtml(h.id)}" style="padding:4px 8px; font-size:11px;">📝 ดึงไปแก้ไข</button>
+              <button type="button" class="btn btn-primary btn-sm js-view-po-pdf-btn" data-id="${escapeHtml(h.id)}" style="padding:4px 8px; font-size:11px;">🔍 ดูรายการ (PDF)</button>
             </div>
           </div>
         `).join("");
 
-        container.querySelectorAll(".js-restore-po").forEach((el) => {
-          el.addEventListener("click", () => {
+        container.querySelectorAll(".js-view-po-pdf").forEach((el) => {
+          el.addEventListener("click", (e) => {
+            if (e.target.closest(".js-restore-po-btn")) return;
             const poId = el.dataset.id;
+            openPoPdfModal(poId);
+          });
+        });
+
+        container.querySelectorAll(".js-restore-po-btn").forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const poId = btn.dataset.id;
             const po = state.poHistory.find(h => h.id === poId);
             if (po) {
               $("#order-partner-select").value = po.partnerId || "p-makro";
@@ -4686,7 +4696,7 @@
               
               $("#po-history-section").style.display = "none";
               renderOrderOutput();
-              showToast(`🔍 ดึงข้อมูลใบสั่งซื้อของ ${po.partnerName} (${po.date}) มาแสดงผลเรียบร้อยแล้ว`, "ok");
+              showToast(`📝 ดึงข้อมูลใบสั่งซื้อของ ${po.partnerName} (${po.date}) ไปที่หน้าแก้ไขเรียบร้อยแล้ว`, "ok");
             }
           });
         });
@@ -5585,6 +5595,8 @@
 
       function openPrintPreviewModal(type) {
         activePrintType = type;
+        const filterBar = $("#print-preview-modal .filter-bar");
+        if (filterBar) filterBar.style.display = "flex";
         
         const catSelect = $("#print-filter-cat");
         catSelect.innerHTML = `<option value="ALL">ทุกประเภท (หมวดหมู่ทั้งหมด)</option>` +
@@ -5596,6 +5608,96 @@
 
         $("#print-preview-modal").style.display = "flex";
         renderPrintPreviewSheet();
+      }
+
+      function openPoPdfModal(poId) {
+        const po = state.poHistory.find(h => h.id === poId);
+        if (!po) {
+          showToast("ไม่พบข้อมูลใบสั่งซื้อที่เลือก", "warn");
+          return;
+        }
+        activePrintType = "po-single";
+        const filterBar = $("#print-preview-modal .filter-bar");
+        if (filterBar) filterBar.style.display = "none";
+
+        const content = $("#print-sheet-content");
+        if (!content) return;
+
+        const partner = getPartnerById(po.partnerId);
+        const isMakro = partner.format === "makro" || (po.partnerName || "").toLowerCase().includes("makro");
+        const poItems = Array.isArray(po.items) ? po.items : [];
+        const printDateStr = formatDateTh(new Date().toISOString().slice(0, 10));
+
+        const rowsHtml = poItems.map((it, idx) => {
+          const prod = state.products.find(p => p.id === it.id || p.code === it.code);
+          const imgSrc = (prod && prod.image) ? prod.image : NO_IMG_SVG;
+          if (isMakro) {
+            return `
+              <tr>
+                <td style="text-align:center;">${idx + 1}</td>
+                <td style="text-align:center;">
+                  <img src="${imgSrc}" alt="${escapeHtml(it.name)}" class="makro-po-img" style="width:60px; height:68px;">
+                </td>
+                <td><strong>${escapeHtml(it.code)}</strong></td>
+                <td>${escapeHtml(it.name)}</td>
+                <td class="num" style="font-weight:bold;">${it.qty} ${escapeHtml(it.unit)}</td>
+                <td>${escapeHtml(it.note || "-")}</td>
+              </tr>
+            `;
+          }
+          return `
+            <tr>
+              <td style="text-align:center;">${idx + 1}</td>
+              <td><strong>${escapeHtml(it.code)}</strong></td>
+              <td>${escapeHtml(it.name)}</td>
+              <td class="num" style="font-weight:bold;">${it.qty} ${escapeHtml(it.unit)}</td>
+              <td>${escapeHtml(it.note || "-")}</td>
+            </tr>
+          `;
+        }).join("");
+
+        const tableHead = isMakro
+          ? `<tr><th style="width:8%; text-align:center;">ลำดับ</th><th style="width:16%; text-align:center;">รูปภาพ</th><th style="width:14%;">รหัส</th><th>สินค้า</th><th class="num" style="width:18%;">จำนวน</th><th style="width:18%;">หมายเหตุ</th></tr>`
+          : `<tr><th style="width:8%; text-align:center;">ลำดับ</th><th style="width:16%;">รหัส</th><th>สินค้า</th><th class="num" style="width:20%;">จำนวน</th><th style="width:20%;">หมายเหตุ</th></tr>`;
+
+        content.innerHTML = `
+          <div style="text-align:center; margin-bottom:20px; border-bottom:2px solid #111111; padding-bottom:14px;">
+            <h2 style="margin:0; font-size:20px; font-weight:800; color:#111111;">ใบสั่งซื้อสินค้า (Purchase Order)</h2>
+            <p style="margin:4px 0 0; font-size:14px; font-weight:700; color:#212529;">${escapeHtml(state.shopHeader)} • ${escapeHtml(state.branchHeader)}</p>
+          </div>
+          <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; margin-bottom:16px; font-size:13.5px; color:#111111; background:#f8f9fa; padding:12px 14px; border:1px solid #dee2e6; border-radius:6px;">
+            <div>
+              <div><strong>พาร์ทเนอร์ / ผู้จำหน่าย:</strong> ${escapeHtml(po.partnerName)}</div>
+              <div><strong>วันที่สั่งซื้อ:</strong> ${escapeHtml(po.date)}</div>
+            </div>
+            <div style="text-align:right;">
+              <div><strong>ผู้ทำรายการ:</strong> ${escapeHtml(po.sender)}</div>
+              <div><strong>จำนวนทั้งหมด:</strong> ${po.itemCount} รายการ • <strong>วันที่พิมพ์:</strong> ${printDateStr}</div>
+            </div>
+          </div>
+          <table class="data-table" style="width:100%; border:1.5px solid #111111; color:#000; font-family:sans-serif;">
+            <thead>
+              <tr style="background:#f1f3f5; border-bottom:1.5px solid #111111;">
+                ${tableHead}
+              </tr>
+            </thead>
+            <tbody>
+              ${rowsHtml || `<tr><td colspan="6" style="text-align:center; padding:24px; color:#666;">ไม่มีรายการสินค้าในใบสั่งซื้อนี้ (ใบสั่งซื้อเก่าที่ยังไม่ได้บันทึกรายการย่อย)</td></tr>`}
+            </tbody>
+          </table>
+          <div style="display:flex; justify-content:space-between; margin-top:36px; padding:0 16px; font-size:13px; color:#333;">
+            <div style="text-align:center;">
+              <div style="border-bottom:1px solid #333; width:180px; height:24px; margin-bottom:6px;"></div>
+              <div>ผู้สั่งซื้อ (${escapeHtml(po.sender)})</div>
+            </div>
+            <div style="text-align:center;">
+              <div style="border-bottom:1px solid #333; width:180px; height:24px; margin-bottom:6px;"></div>
+              <div>ผู้ตรวจรับ / ผู้อนุมัติ</div>
+            </div>
+          </div>
+        `;
+
+        $("#print-preview-modal").style.display = "flex";
       }
 
       function renderPrintPreviewSheet() {
@@ -6008,9 +6110,62 @@
       // Camera Barcode Scanner System
       let html5QrcodeScanner = null;
       let activeScannerTarget = "search"; // "search", "in", "out", "product", "check"
+      let scanAudioCtx = null;
+      let lastScanTime = 0;
+
+      function unlockScanAudio() {
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          if (!scanAudioCtx) {
+            scanAudioCtx = new AudioCtx();
+          }
+          if (scanAudioCtx.state === "suspended") {
+            scanAudioCtx.resume();
+          }
+        } catch (e) {}
+      }
+
+      function playScanBeep(isSuccess = true) {
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          if (!scanAudioCtx) {
+            scanAudioCtx = new AudioCtx();
+          }
+          if (scanAudioCtx.state === "suspended") {
+            scanAudioCtx.resume();
+          }
+          const now = scanAudioCtx.currentTime;
+          const osc = scanAudioCtx.createOscillator();
+          const gain = scanAudioCtx.createGain();
+          osc.connect(gain);
+          gain.connect(scanAudioCtx.destination);
+
+          if (isSuccess) {
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(1200, now);
+            osc.frequency.setValueAtTime(1600, now + 0.06);
+            gain.gain.setValueAtTime(0.25, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+            osc.start(now);
+            osc.stop(now + 0.17);
+          } else {
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(300, now);
+            osc.frequency.setValueAtTime(220, now + 0.1);
+            gain.gain.setValueAtTime(0.25, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+            osc.start(now);
+            osc.stop(now + 0.25);
+          }
+        } catch (e) {}
+      }
 
       function openCameraScanner(targetAction) {
+        unlockScanAudio();
         activeScannerTarget = targetAction;
+        lastScanTime = 0;
         const titles = {
           search: "📷 ค้นหาวัตถุดิบลักษณะบาร์โค้ด",
           in: "🟢 สแกนรับของเข้าสต็อกจริง (+1)",
@@ -6062,6 +6217,10 @@
       }
 
       function onCameraScanSuccess(decodedText) {
+        const now = Date.now();
+        if (now - lastScanTime < 1200) return;
+        lastScanTime = now;
+
         if (navigator.vibrate) navigator.vibrate(100);
         const val = decodedText.trim().toUpperCase();
         if (!val) return;
@@ -6070,25 +6229,31 @@
 
         if (activeScannerTarget === "search") {
           if (prod) {
+            playScanBeep(true);
             stopCameraScanner();
             openProductDetailModal(prod.id);
             showToast(`🔍 พบบาร์โค้ดวัตถุดิบ: ${prod.name}`, "ok");
           } else {
+            playScanBeep(false);
             showToast(`❌ ไม่พบบาร์โค้ดวัตถุดิบที่ใช้รหัส: "${val}"`, "error");
           }
         } else if (activeScannerTarget === "in") {
           if (prod) {
+            playScanBeep(true);
             state.tempStockInAmounts[prod.id] = (state.tempStockInAmounts[prod.id] || 0) + 1;
             renderStockInView();
             showToast(`🟢 สแกนรับของเข้า: [${prod.code}] ${prod.name} +1`, "ok");
           } else {
+            playScanBeep(false);
             showToast(`❌ ไม่พบบาร์โค้ดสินค้าที่ใช้รหัส: "${val}"`, "error");
           }
         } else if (activeScannerTarget === "out") {
           if (prod) {
             if (prod.stock < 1) {
+              playScanBeep(false);
               showToast(`❌ สต็อกไม่เพียงพอ! "${prod.name}" หมดสต็อกแล้ว`, "error");
             } else {
+              playScanBeep(true);
               prod.stock = Number((prod.stock - 1).toFixed(2));
               const targetDate = $("#out-date").value || new Date().toISOString().slice(0, 10);
               recordTransaction("OUT", prod, 1, targetDate, "สแกนบาร์โค้ดเบิกจ่ายด่วน");
@@ -6097,18 +6262,22 @@
               renderAll();
             }
           } else {
+            playScanBeep(false);
             showToast(`❌ ไม่พบบาร์โค้ดสินค้าที่ใช้รหัส: "${val}"`, "error");
           }
         } else if (activeScannerTarget === "check") {
           if (prod) {
+            playScanBeep(true);
             const currentCount = state.tempActualCounts[prod.id] !== undefined ? parseFloat(state.tempActualCounts[prod.id]) : prod.stock;
             state.tempActualCounts[prod.id] = currentCount + 1;
             renderStockCheckView();
             showToast(`📋 เช็คสต็อกหน้าร้าน: [${prod.code}] ${prod.name} +1`, "ok");
           } else {
+            playScanBeep(false);
             showToast(`❌ ไม่พบบาร์โค้ดสินค้าที่ใช้รหัส: "${val}"`, "error");
           }
         } else if (activeScannerTarget === "product") {
+          playScanBeep(true);
           stopCameraScanner();
           const barcodeInput = $("#prod-barcode");
           if (barcodeInput) {
